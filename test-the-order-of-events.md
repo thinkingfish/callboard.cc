@@ -18,11 +18,11 @@ This is a practical first investment for your own coordinator. Put time behind a
 
 ## Check the rule as well as the implementation
 
-The first deterministic step enumerated short event sequences for the pure workflow core. Its journal records four violations: three were incorrect properties, and one exposed an engine bug. That outcome is a reminder that a test's statement of correctness is also an engineering artifact. [3]
+The first deterministic step enumerated short event sequences for the pure workflow core: the code that parses the review thread and predicts turns from the supplied task state, without launching sessions or sending prompts. [2] Its journal records four violations: three were incorrect properties, and one exposed an engine bug. That outcome is a reminder that a test's statement of correctness is also an engineering artifact. [3]
 
 One proposed property said a typed prompt should prevent a turn from being predicted for the held session. That was the wrong layer. Prediction still needed to identify whose turn it was; the delivery gate enforced the hold. Changing the prediction could cancel a pending handoff that should instead wait. The model helped clarify the distinction used in the earlier chapters. [3]
 
-Another sequence exposed real lost work. A pending handoff was cancelled when its trigger became superseded. A developer decision could later make that trigger current again, but the existing cancelled record prevented a new handoff. The fix revived handoffs cancelled as superseded, while preserving the rule that an already sent handoff stayed sent. This was an event-history problem, not something a longer sleep would repair. [3]
+Another sequence exposed real lost work. A pending handoff was cancelled when the event that triggered it stopped being current, for example when the developer lowered the round cap. Raising the cap again, or changing a verdict back, made the same trigger current, but the cancelled record prevented a new handoff. The fix revived handoffs cancelled as superseded, while preserving the rule that an already sent handoff stayed sent. This was an event-history problem, not something a longer sleep would repair. [3]
 
 For your tests, write properties in terms of obligations the reader can understand: a hold prevents delivery; a delivered handoff is not delivered again; the intended participant receives the work. When a property fails, check whether it describes the right layer before making the implementation satisfy it.
 
@@ -45,7 +45,7 @@ For a first build, the sequence I would take from this experience is a manual wo
 ## Sources
 
 1. `callboard@39501af:docs/journal/2026-11-29-test-clock.md:12–38,55–95` — controllable time and remaining real-process waits.
-2. `callboard@39501af:AGENTS.md:35–46,65–74` — test waits and simulator conventions.
+2. `callboard@39501af:AGENTS.md:35–53,65–74` — test waits and simulator conventions.
 3. `callboard@39501af:docs/journal/2026-11-29-sim-core.md:49–109` — incorrect properties and revived handoffs.
 4. `callboard@39501af:docs/journal/2026-11-30-sim-engine.md:12–44,105–144` — simulator scope, races, and progress failures. Findings here describe that effort's observations, not a claim that every reported bug remains open at the pinned revision.
 

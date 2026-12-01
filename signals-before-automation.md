@@ -20,17 +20,17 @@ The response preserved the explicit protocol. Briefings now explained who was sp
 
 ## Observe before delivering
 
-My shadow-mode acceptance bar was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. The pause mattered because signed review rounds showed who acted, but did not fully capture when I had held the relay for a decision. [1]
+I called the prediction-only stage shadow mode: Callboard predicted each turn while I still relayed every prompt. My acceptance bar for it was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. The pause mattered because signed review rounds showed who acted, but did not fully capture when I had held the relay for a decision. [1]
 
 The core journal records two completed exchanges with every prediction marked right. In the exchange with a question, Callboard predicted that it was waiting on me and held until I answered. These were observations against a defined bar, not proof that every possible future exchange would be routed correctly. Later, a live exchange ran with automatic delivery and no manual relay. [2]
 
 You can borrow this method without copying its exact trial size. First record what the coordinator would do. Compare that with the decision you actually make. Include a case where doing nothing is correct. Only then let it act within the boundary you tested. Keep prediction errors visible; otherwise shadow mode becomes a demonstration that cannot teach you anything.
 
-Once delivery was on, I stopped judging predictions, and the commands I used to mark them were removed on 2026-11-30. Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4][6]
+Once delivery was on, I stopped judging predictions, and the commands I used to mark them were removed on 2026-11-30. Callboard still predicts every turn; with delivery on, it acts on the prediction rather than relying on me to relay the prompt. Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4][6]
 
 ## Separate a turn from permission to deliver
 
-Knowing whose turn comes next does not mean it is safe to type into their session. Callboard runs each agent in a tmux session. It learns that a turn started or ended from the harness's hook or notify events, and reads the screen to confirm an empty input box. Callboard also checks the launch identity, the bound profile, the session's idle state, a clear input box, and the absence of a human hold. Its delivery checks sit after the turn decision. [5]
+Knowing whose turn comes next does not mean it is safe to type into their session. Callboard runs each agent in a tmux session. It learns that a turn started or ended from the harness's hook or notify events, and reads the screen to confirm an empty input box. Before sending, it also checks the launch identity, the bound profile, and the absence of a human hold. Its delivery checks sit after the turn decision. [5]
 
 ![A predicted turn becomes a pending handoff. Delivery checks either send the prompt or keep the handoff pending with a reason, and the next pass runs the checks again.](handoff.svg)
 
