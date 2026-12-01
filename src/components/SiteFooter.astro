@@ -1,0 +1,19 @@
+---
+import { site } from '../lib/site';
+import { getPages } from '../lib/pages';
+const { markdown } = Astro.props;
+const pages = await getPages();
+---
+<footer class="site-footer">
+  <div class="footer-line">
+    <span>Callboard · by <a href="https://github.com/thinkingfish">Yao</a></span>
+    <span>Diagram based on <a href={`${site.repository}/commit/${site.revision}`}>{site.revision.slice(0, 7)}</a> · <a href={site.source}>Site source</a></span>
+  </div>
+  <nav aria-label="Pages and text versions">
+    {pages.map((page) => <a href={page.url}>{page.title}</a>)}
+    {markdown && <a href={markdown}>This page as Markdown</a>}
+    <a href="/feed.xml">RSS</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/llms-full.txt">Full text</a>
+  </nav>
+</footer>

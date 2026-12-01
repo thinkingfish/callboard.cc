@@ -1,0 +1,20 @@
+// Conceptual documentation model, transcribed by reading.
+// Baseline: callboard@39501af:docs/design-m1.md:101-156.
+// Nodes: pending handoff (lines 144-145); delivery checks (101-112);
+// waiting hold and release (141-156); delivery permitted (101-112);
+// re-check on the next pass (151-152).
+// Regenerate: dot -Tsvg handoff.dot -o handoff.svg
+// Freshness against future revisions is not enforced.
+digraph handoff {
+  graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.4", ranksep="0.5"];
+  node [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#334155", fontcolor="#172033", fontname="DejaVu Sans", fontsize=17, margin="0.2,0.14"];
+  edge [color="#334155", fontcolor="#172033", fontname="DejaVu Sans", fontsize=14];
+  pending [label="Predicted turn\nPending handoff", fillcolor="#B3CDE3"];
+  gate [label="Delivery checks\nIdentity · profile · idle · clear input · no hold", fillcolor="#CCEBC5"];
+  waiting [label="Keep pending\nShow waiting reason", fillcolor="#B3CDE3"];
+  send [label="Send prompt", fillcolor="#FBB4AE"];
+  pending -> gate;
+  gate -> waiting [label="checks fail"];
+  gate -> send [label="checks pass"];
+  gate:w -> waiting:w [dir=back, xlabel="next pass", style=dashed];
+}

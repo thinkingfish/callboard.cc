@@ -1,0 +1,22 @@
+{
+  "baseline": "callboard@5b1c250e4d3b158849ddb8e70e9665d399415d03",
+  "scope": "Illustrative client, all three built-in templates. Not a live-client inventory.",
+  "provenance": {
+    "templates and role defaults": "src/launch.ts:BUILTIN_TEMPLATES",
+    "developer and lead authority": "src/delegate.ts:KIND_HELP, NEVER_DELEGATED",
+    "advisor": "src/advisor.ts:ensureAdvisor, advisorOn, advisorSettings",
+    "coordinator, records, profile binding, task lifecycle": "docs/design-m1.md",
+    "docs task constraints": "src/core/docs.ts:DOCS_CHARTER"
+  },
+  "checks": {
+    "template coverage": "passed: pair, docs, solo, parsed from pinned source",
+    "font widths and canvas bounds": "passed: Pillow DejaVu Sans metrics",
+    "SVG XML": "passed",
+    "render": "CairoSVG PNG visually inspected",
+    "regeneration": "identical SHA256 after regeneration",
+    "review": "delivered to user for visual review; not submitted or published"
+  },
+  "sha256": "02e2cea1ac65a2b22bf2d9f868caf246f3b81320af90593cd3ccb8abff129272",
+  "regenerate": "python3 illustrations/managed-client.py /path/to/callboard",
+  "freshness": "Single-use snapshot; no CI freshness enforcement."
+}
