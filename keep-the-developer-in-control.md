@@ -24,7 +24,7 @@ I made the speaking convention explicit: only my messages arrive without a tag. 
 
 Delegation also changed what “needs your attention” had to mean. In one task, the attention list showed a converged review as needing me even though I had authorized the lead to handle the follow-up. The actual decision awaiting me, approval of the PR body, was missing as an item. I asked for delegated work to be distinguished from work requiring my judgment. [3]
 
-Callboard's delegation records name an agent, a kind of action, and a scope within one client. Covered items appear as delegated. If the delegate stops updating its status for the configured interval, they return to the developer. Some actions remain outside delegation, including answering my questions and changing delivery policy. These rules let the attention list carry responsibility instead of merely counting unfinished things. [3]
+Callboard's delegation records name an agent, a kind of action, and a scope within one client. Covered items appear as delegated. If the delegate stops updating its status for the configured interval (30 minutes by default), they return to the developer. Some actions remain outside delegation, including answering my questions and changing delivery policy. These rules let the attention list carry responsibility instead of merely counting unfinished things. [3]
 
 For a team considering a coordinator, this is part of its construction cost. Someone must decide which actions can be granted, how narrowly to scope them, and what happens when the delegate disappears. A list of active agents cannot answer those questions on its own.
 

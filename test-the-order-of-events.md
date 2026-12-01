@@ -4,7 +4,7 @@ title: Test the order of events
 
 # Test the order of events
 
-I chose deterministic simulation after failures involving event order had become work of their own. A coordinator has to reason about events reported by other processes. Testing only the orderly sequence leaves the difficult cases unexplored: a fast reply, a delayed hook, a restart, or a person changing a decision.
+I chose deterministic simulation after failures involving event order had become work of their own. A coordinator has to reason about events reported by other processes. Testing only the orderly sequence leaves the difficult cases unexplored: a fast reply, a delayed hook event (the harness’s report that a turn started or ended), a restart, or a person changing a decision.
 
 [Takeaways](index.md) · Chapter 4 of 4
 
@@ -28,7 +28,7 @@ For your tests, write properties in terms of obligations the reader can understa
 
 ## Replay the race
 
-The next step put the real engine and command handlers against simulated runtime, harnesses, developer, and clock under a seeded scheduler. The seed made an event sequence replayable. A shrinker reduced a failure to a smaller regression case. The scope was deliberately limited: this stage covered a single pair task and interleaving between whole watcher passes, rather than every possible execution. [4]
+The next step put the real engine and command handlers against simulated runtime, harnesses, developer, and clock under a seeded scheduler. The seed made an event sequence replayable. A shrinker reduced a failure to a smaller regression case. The scope was deliberately limited: this stage covered one author–reviewer task, and it interleaved events only between whole passes of Callboard's watcher, the loop that reads new events and acts on them. It did not cover every possible execution. [4]
 
 One named scenario reproduced a handoff race. After delivery pressed Enter, the agent could accept the prompt, act, and report the end of its turn before Callboard recorded delivery's timestamp. The resulting event order made the session appear to remain working. A completed turn could therefore prevent future delivery. The journal records the scenario reproducing the failure before the fix and, after it, running until the task closed. The scenario stays in the test suite as the fix's regression test. [4]
 
@@ -40,7 +40,7 @@ The simulator journal distinguished invariant violations from progress failures.
 
 Borrow both kinds of question. Could this sequence do something it must never do? Could it leave a task waiting forever with nobody responsible for recovery? Preserve the smallest failing sequence and give the eventual fix that sequence as a regression test. Simulation makes the model inspectable; live trials still establish what actually happens at the harness boundary.
 
-For a first build, the sequence I would take from this experience is a manual workflow, explicit signals, visible predictions, gated delivery, and reproducible failure cases. Each step gives you evidence for the next. You can stop when the recurring work you wanted removed is gone, with enough record left to understand the exceptions.
+For a first build, the sequence I would take from this experience is a manual workflow, explicit signals, visible predictions, gated delivery, and reproducible failure cases. Put time behind a controllable clock from the first step, as the first section of this chapter recommends; add the simulator when event-order failures appear. Each step gives you evidence for the next. You can stop when the recurring work you wanted removed is gone, with enough record left to understand the exceptions.
 
 ## Sources
 

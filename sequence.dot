@@ -10,6 +10,6 @@ digraph sequence {
   signals [label="2. Explicit signals\nsubmit · ask · verdict"];
   predict [label="3. Predict turns\nyou still relay"];
   gate [label="4. Gated delivery\nchecks before sending"];
-  sim [label="5. Replay failures\nclock · simulator"];
+  sim [label="5. Replay failures\nseeded simulator"];
   relay -> signals -> predict -> gate -> sim;
 }

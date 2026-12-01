@@ -10,7 +10,7 @@ I asked Callboard to predict the next turn while I still carried the prompts bet
 
 ## Give the coordinator a protocol
 
-Callboard takes workflow signals from commands and review headers. An author submits a revision and names its review inputs. An agent that needs my judgment runs `callboard ask` for its task. A reviewer records a verdict. Callboard does not read the conversational text to infer that a question is mine to answer, or that a review has converged. [1]
+Callboard takes workflow signals from commands and review headers. An author runs `callboard submit` to hand over a revision and name its review inputs. An agent that needs my judgment runs `callboard ask` for its task. A reviewer marks each round `converged` or `findings` in its header. Callboard does not read the conversational text to infer that a question is mine to answer, or that a review has converged. [1]
 
 This choice exposed a gap in the original review protocol. A round header did not reliably say whether the reviewer had no findings and no open questions. I approved an explicit verdict field. A round without a verdict could then be held for a decision rather than interpreted from prose. The protocol gained a fact the coordinator needed, instead of making the coordinator guess. [2]
 
@@ -20,17 +20,17 @@ The response preserved the explicit protocol. Briefings now explained who was sp
 
 ## Observe before delivering
 
-My shadow-mode acceptance bar was two complete exchanges, including a decision pause, with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. The pause mattered because signed review rounds showed who acted, but did not fully capture when I had held the relay for a decision. [1]
+My shadow-mode acceptance bar was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. The pause mattered because signed review rounds showed who acted, but did not fully capture when I had held the relay for a decision. [1]
 
 The core journal records two completed exchanges with every prediction marked right. In the exchange with a question, Callboard predicted that it was waiting on me and held until I answered. These were observations against a defined bar, not proof that every possible future exchange would be routed correctly. Later, a live exchange ran with automatic delivery and no manual relay. [2]
 
 You can borrow this method without copying its exact trial size. First record what the coordinator would do. Compare that with the decision you actually make. Include a case where doing nothing is correct. Only then let it act within the boundary you tested. Keep prediction errors visible; otherwise shadow mode becomes a demonstration that cannot teach you anything.
 
-The commands I used to mark predictions were removed on 2026-11-30. Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4]
+Once delivery was on, I stopped judging predictions, and the commands I used to mark them were removed on 2026-11-30. Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4][6]
 
 ## Separate a turn from permission to deliver
 
-Knowing whose turn comes next does not mean it is safe to type into their session. Callboard also checks the launch identity, the bound profile, the session's idle state, a clear input box, and the absence of a human hold. Its delivery checks sit after the turn decision. [5]
+Knowing whose turn comes next does not mean it is safe to type into their session. Callboard runs each agent in a tmux session. It learns that a turn started or ended from the harness's hook or notify events, and reads the screen to confirm an empty input box. Callboard also checks the launch identity, the bound profile, the session's idle state, a clear input box, and the absence of a human hold. Its delivery checks sit after the turn decision. [5]
 
 ![A predicted turn becomes a pending handoff. Delivery checks either send the prompt or keep the handoff pending with a reason, and the next pass runs the checks again.](handoff.svg)
 
@@ -54,5 +54,6 @@ These distinctions are useful even in a very small coordinator. “Next,” “s
 3. `callboard@39501af:docs/journal/2026-11-30-speaker-tags.md:12–46,61–98` — missed question and reporting contract.
 4. `callboard@39501af:docs/report-m1.md:18–20` — retired shadow-review commands.
 5. `callboard@39501af:docs/design-m1.md:101–156` — delivery gates and pending holds.
+6. `callboard@39501af:docs/journal/2026-11-30-drop-shadow-review.md:12–22` — why shadow review was removed.
 
 [Back to takeaways](index.md) · [Next: Keep the developer in control](keep-the-developer-in-control.md)

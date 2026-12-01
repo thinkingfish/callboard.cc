@@ -16,5 +16,5 @@ digraph handoff {
   pending -> gate;
   gate -> waiting [label="checks fail"];
   gate -> send [label="checks pass"];
-  waiting -> gate [label="next pass", style=dashed, constraint=false];
+  gate:w -> waiting:w [dir=back, xlabel="next pass", style=dashed];
 }

@@ -60,7 +60,7 @@
 <title>sim</title>
 <path fill="#f2f2f2" stroke="#334155" d="M158.85,-50.4C158.85,-50.4 31.5,-50.4 31.5,-50.4 25.5,-50.4 19.5,-44.4 19.5,-38.4 19.5,-38.4 19.5,-12 19.5,-12 19.5,-6 25.5,0 31.5,0 31.5,0 158.85,0 158.85,0 164.85,0 170.85,-6 170.85,-12 170.85,-12 170.85,-38.4 170.85,-38.4 170.85,-44.4 164.85,-50.4 158.85,-50.4"/>
 <text xml:space="preserve" text-anchor="middle" x="95.17" y="-28.95" font-family="DejaVu Sans" font-size="15.00" fill="#172033">5. Replay failures</text>
-<text xml:space="preserve" text-anchor="middle" x="95.17" y="-10.95" font-family="DejaVu Sans" font-size="15.00" fill="#172033">clock · simulator</text>
+<text xml:space="preserve" text-anchor="middle" x="95.17" y="-10.95" font-family="DejaVu Sans" font-size="15.00" fill="#172033">seeded simulator</text>
 </g>
 <!-- gate&#45;&gt;sim -->
 <g id="edge4" class="edge">
