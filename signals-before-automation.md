@@ -26,21 +26,22 @@ The core journal records two completed exchanges with every prediction marked ri
 
 You can borrow this method without copying its exact trial size. First record what the coordinator would do. Compare that with the decision you actually make. Include a case where doing nothing is correct. Only then let it act within the boundary you tested. Keep prediction errors visible; otherwise shadow mode becomes a demonstration that cannot teach you anything.
 
-The historical qualification matters here: the prediction-marking interface used for that initial trial was later removed. The pinned record still describes manual relays with delivery off. This chapter is about the method that earned trust, not instructions to use obsolete shadow-review commands. [4]
+The commands I used to mark predictions were removed on 2026-11-30. Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4]
 
 ## Separate a turn from permission to deliver
 
 Knowing whose turn comes next does not mean it is safe to type into their session. Callboard also checks the launch identity, the bound profile, the session's idle state, a clear input box, and the absence of a human hold. Its delivery checks sit after the turn decision. [5]
 
-![A predicted turn becomes a pending handoff. Delivery checks either leave it waiting with a reason or allow a prompt to be sent.](handoff.svg)
+![A predicted turn becomes a pending handoff. Delivery checks either send the prompt or keep the handoff pending with a reason, and the next pass runs the checks again.](handoff.svg)
 
-*Figure 1. A conceptual view of the delivery gate, transcribed from `callboard@39501af:docs/design-m1.md:101–156`. A pending handoff remains pending during a typed hold; releasing the hold permits the other checks to run. This is a dated documentation model, not a generated code graph; freshness against later revisions is not enforced.*
+*Figure 1. How a predicted turn reaches an agent's session, drawn from `callboard@39501af:docs/design-m1.md:101–156`. A handoff that fails any check stays pending with its reason shown, and every later pass checks again. A typed hold fails the check until the developer releases it. The figure describes that revision; later revisions may differ.*
 
 | Figure element | Evidence in the same design note |
 | --- | --- |
 | Pending handoff | Lines 144–145: handoffs wait without cancellation or resending during a hold |
 | Delivery checks and send | Lines 101–112: all checks must pass before delivery |
 | Waiting reason | Lines 141–149: the hold and its reason remain visible |
+| Re-check on the next pass | Lines 151–152: after release, the next pass may deliver, subject to the other checks |
 
 After a send, the coordinator still needs evidence of what happened. The kickoff distinguished an adapter accepting the prompt, a recipient reading the round, and a recipient acting by signing the next round. If a restart left arrival uncertain, the instruction was to show the uncertainty instead of resending blindly. [1]
 

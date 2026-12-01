@@ -1,7 +1,8 @@
 // Conceptual documentation model, transcribed by reading.
 // Baseline: callboard@39501af:docs/design-m1.md:101-156.
 // Nodes: pending handoff (lines 144-145); delivery checks (101-112);
-// waiting hold and release (141-156); delivery permitted (101-112).
+// waiting hold and release (141-156); delivery permitted (101-112);
+// re-check on the next pass (151-152).
 // Regenerate: dot -Tsvg handoff.dot -o handoff.svg
 // Freshness against future revisions is not enforced.
 digraph handoff {
@@ -15,4 +16,5 @@ digraph handoff {
   pending -> gate;
   gate -> waiting [label="checks fail"];
   gate -> send [label="checks pass"];
+  waiting -> gate [label="next pass", style=dashed, constraint=false];
 }

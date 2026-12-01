@@ -1,0 +1,15 @@
+// Recommended build sequence from test-the-order-of-events.md's final paragraph.
+// This is editorial advice, not a runtime graph or historical timing claim.
+// Regenerate: dot -Tsvg sequence.dot -o sequence.svg
+// Vertical layout keeps labels readable on narrow pages.
+digraph sequence {
+  graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35"];
+  node [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#334155", fontcolor="#172033", fontname="DejaVu Sans", fontsize=15, margin="0.15,0.1"];
+  edge [color="#334155"];
+  relay [label="1. Relay by hand\none exchange"];
+  signals [label="2. Explicit signals\nsubmit · ask · verdict"];
+  predict [label="3. Predict turns\nyou still relay"];
+  gate [label="4. Gated delivery\nchecks before sending"];
+  sim [label="5. Replay failures\nclock · simulator"];
+  relay -> signals -> predict -> gate -> sim;
+}

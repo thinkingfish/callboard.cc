@@ -30,7 +30,7 @@ For a team considering a coordinator, this is part of its construction cost. Som
 
 ## Keep command lanes honest
 
-I also wanted the agents doing the work to stay in their own client lanes. Callboard's command gate restricts a launched agent's reads to its client, signals to its own task, and developer actions to the applicable rules. Review found a less obvious leak: a task waiting for another client's task could reveal that other task in its status text. Filtering the main task list had not filtered every relationship displayed inside it. [4]
+I also wanted the agents doing the work to stay in their own client lanes. Callboard's command gate limits a launched agent's reads to its own client and its signals to its own task, and refuses developer actions unless a delegation covers them. Review found a less obvious leak: a task waiting for another client's task could reveal that other task in its status text. Filtering the main task list had not filtered every relationship displayed inside it. [4]
 
 The fix used a generic description for the other client's task. The lesson extends beyond top-level lists: check dependencies, errors, and explanations too. A view can be scoped correctly at its entrance and still disclose another client's identifiers through a related object.
 
