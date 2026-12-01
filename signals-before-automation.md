@@ -20,13 +20,13 @@ The response preserved the explicit protocol. Briefings now explained who was sp
 
 ## Observe before delivering
 
-I called the prediction-only stage shadow mode: Callboard predicted each turn while I still relayed every prompt. My acceptance bar for it was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. I marked each prediction myself because the signed review rounds record who acted, not when I held the relay to make a decision. [1]
+I called the prediction-only stage shadow mode: Callboard predicted each turn while I still relayed every prompt. My acceptance bar for it was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I marked each prediction right or wrong by hand. The review rounds alone could not catch a missed pause, because they record who acted, not when I held the relay for a decision. After reading the results, I turned on delivery myself. [1][2]
 
 The core journal records two completed exchanges with every prediction marked right. In the exchange with a question, Callboard predicted that it was waiting on me and held until I answered. These were observations against a defined bar, not proof that every possible future exchange would be routed correctly. Later, a live exchange ran with automatic delivery and no manual relay. [2]
 
 You can borrow this method without copying its exact trial size. First record what the coordinator would do. Compare that with the decision you actually make. Include a case where doing nothing is correct. Only then let it act within the boundary you tested. Keep prediction errors visible; otherwise shadow mode becomes a demonstration that cannot teach you anything.
 
-Once delivery was on, I stopped judging predictions, and the commands I used to mark them were removed on 2026-11-30. Callboard still predicts every turn; with delivery on, it acts on the prediction rather than relying on me to relay the prompt. Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4][6]
+Once delivery was on, I stopped judging predictions, and the commands I used to mark them were removed on 2026-11-30. Callboard still predicts every turn; with delivery on, it acts on the prediction rather than relying on me to relay the prompt. For initiatives with delivery off, Callboard still shows a prompt for relaying by hand (`callboard relay show` and `callboard relay done`). This chapter describes the method that earned trust, not those commands. [4][5][6]
 
 ## Separate a turn from permission to deliver
 
@@ -50,10 +50,10 @@ These distinctions are useful even in a very small coordinator. “Next,” “s
 ## Sources
 
 1. `callboard@39501af:docs/kickoff-m1.md:20–57` — shadow bar, signals, and delivery evidence.
-2. `callboard@39501af:docs/journal/2026-11-28-m1-core.md:51–83,184–189` — observed exchanges and verdict decision.
+2. `callboard@39501af:docs/journal/2026-11-28-m1-core.md:51–83,184–189,223–226` — observed exchanges and verdict decision.
 3. `callboard@39501af:docs/journal/2026-11-30-speaker-tags.md:12–46,61–98` — missed question and reporting contract.
 4. `callboard@39501af:docs/report-m1.md:18–20` — retired shadow-review commands.
-5. `callboard@39501af:docs/design-m1.md:101–156` — delivery gates and pending holds.
+5. `callboard@39501af:docs/design-m1.md:101–156,1212–1224` — delivery gates, pending holds, and manual relays with delivery off.
 6. `callboard@39501af:docs/journal/2026-11-30-drop-shadow-review.md:12–22` — why shadow review was removed.
 
 [Back to takeaways](index.md) · [Next: Keep the developer in control](keep-the-developer-in-control.md)
