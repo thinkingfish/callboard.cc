@@ -1,0 +1,57 @@
+---
+title: Signals before automation
+---
+
+# Signals before automation
+
+I asked Callboard to predict the next turn while I still carried the prompts between agents. That separated two questions: did it understand the exchange, and could it safely deliver the next message? A prediction was something I could check before trusting an action.
+
+[Takeaways](index.md) · Chapter 2 of 4
+
+## Give the coordinator a protocol
+
+Callboard takes workflow signals from commands and review headers. An author submits a revision and names its review inputs. An agent that needs my judgment runs `callboard ask` for its task. A reviewer records a verdict. Callboard does not read the conversational text to infer that a question is mine to answer, or that a review has converged. [1]
+
+This choice exposed a gap in the original review protocol. A round header did not reliably say whether the reviewer had no findings and no open questions. I approved an explicit verdict field. A round without a verdict could then be held for a decision rather than interpreted from prose. The protocol gained a fact the coordinator needed, instead of making the coordinator guess. [2]
+
+There is a cost to that choice: an agent can write a perfectly understandable question in the wrong place. One worker finished a survey and asked in its chat whether to continue. Nobody received that question through Callboard's attention view, and it sat for hours. The journal traces the failure to an unclear communication contract: agents had not been told that a coordinator's prompt did not imply a person was reading the reply. [3]
+
+The response preserved the explicit protocol. Briefings now explained who was speaking and which signals each role owed. A stopped session could be surfaced when it owed a signal, without interpreting its reply. For your own system, teach the reporting contract at the point where work begins. “Never infer from prose” only works if the agents know where results and questions must go.
+
+## Observe before delivering
+
+My shadow-mode acceptance bar was two complete exchanges, including a decision pause, with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. The pause mattered because signed review rounds showed who acted, but did not fully capture when I had held the relay for a decision. [1]
+
+The core journal records two completed exchanges with every prediction marked right. In the exchange with a question, Callboard predicted that it was waiting on me and held until I answered. These were observations against a defined bar, not proof that every possible future exchange would be routed correctly. Later, a live exchange ran with automatic delivery and no manual relay. [2]
+
+You can borrow this method without copying its exact trial size. First record what the coordinator would do. Compare that with the decision you actually make. Include a case where doing nothing is correct. Only then let it act within the boundary you tested. Keep prediction errors visible; otherwise shadow mode becomes a demonstration that cannot teach you anything.
+
+The historical qualification matters here: the prediction-marking interface used for that initial trial was later removed. The pinned record still describes manual relays with delivery off. This chapter is about the method that earned trust, not instructions to use obsolete shadow-review commands. [4]
+
+## Separate a turn from permission to deliver
+
+Knowing whose turn comes next does not mean it is safe to type into their session. Callboard also checks the launch identity, the bound profile, the session's idle state, a clear input box, and the absence of a human hold. Its delivery checks sit after the turn decision. [5]
+
+![A predicted turn becomes a pending handoff. Delivery checks either leave it waiting with a reason or allow a prompt to be sent.](handoff.svg)
+
+*Figure 1. A conceptual view of the delivery gate, transcribed from `callboard@39501af:docs/design-m1.md:101–156`. A pending handoff remains pending during a typed hold; releasing the hold permits the other checks to run. This is a dated documentation model, not a generated code graph; freshness against later revisions is not enforced.*
+
+| Figure element | Evidence in the same design note |
+| --- | --- |
+| Pending handoff | Lines 144–145: handoffs wait without cancellation or resending during a hold |
+| Delivery checks and send | Lines 101–112: all checks must pass before delivery |
+| Waiting reason | Lines 141–149: the hold and its reason remain visible |
+
+After a send, the coordinator still needs evidence of what happened. The kickoff distinguished an adapter accepting the prompt, a recipient reading the round, and a recipient acting by signing the next round. If a restart left arrival uncertain, the instruction was to show the uncertainty instead of resending blindly. [1]
+
+These distinctions are useful even in a very small coordinator. “Next,” “safe to send,” and “acted on” answer different questions. Store them separately enough that a restart can reconstruct the situation. Otherwise a convenience retry can become duplicate work, while a cautious refusal can become an invisible stall. The next chapter follows the same distinction into the developer's own conversations.
+
+## Sources
+
+1. `callboard@39501af:docs/kickoff-m1.md:20–57` — shadow bar, signals, and delivery evidence.
+2. `callboard@39501af:docs/journal/2026-11-28-m1-core.md:51–83,184–189` — observed exchanges and verdict decision.
+3. `callboard@39501af:docs/journal/2026-11-30-speaker-tags.md:12–46,61–98` — missed question and reporting contract.
+4. `callboard@39501af:docs/report-m1.md:18–20` — retired shadow-review commands.
+5. `callboard@39501af:docs/design-m1.md:101–156` — delivery gates and pending holds.
+
+[Back to takeaways](index.md) · [Next: Keep the developer in control](keep-the-developer-in-control.md)
