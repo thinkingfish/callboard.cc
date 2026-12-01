@@ -1,7 +1,39 @@
 # callboard.cc
 
-The site at [callboard.cc](https://callboard.cc): what building
-[Callboard](https://github.com/thinkingfish/callboard), a coordinator for
-coding agents, taught, for people building their own.
+A static Astro site introducing [Callboard](https://github.com/thinkingfish/callboard) through a diagram of one coordinated client.
 
-Pages are Markdown, served by GitHub Pages.
+## Local development
+
+Use Node **24.20.0**, pinned in `.node-version`, and **pnpm 12.3.4**, pinned in `package.json`. Astro is pinned to **7.3.1**, matching thinkingfish/MapSF.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+## Build and preview
+
+```sh
+pnpm build
+pnpm preview
+```
+
+The build writes `dist/` and then checks internal links, fragment targets, local assets, raw Markdown copies, the llms files, RSS, sitemap, and the 404 page. Run the checks separately with `pnpm check:dist`.
+
+## Cloudflare
+
+This follows MapSF's **Workers static assets** setup. Configure the build command as `pnpm build`; the output directory is **dist**. `wrangler.jsonc` points `assets.directory` to `./dist` and uses `not_found_handling: "404-page"`, which serves the generated `404.html` for missing routes. No server runtime or adapter is needed.
+
+Connecting the repository to Cloudflare, setting up preview builds, configuring the custom domain, and deploying are developer-managed steps. The build does none of them. No account ID, zone ID, or DNS change is stored in this repository.
+
+## Content and layout
+
+- `src/pages/**/*.md` is the source for the published pages. The homepage keeps the diagram's semantic HTML in its Markdown source so the downloadable Markdown contains the same content as the page.
+- Every content page uses `src/layouts/Page.astro`. Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported, with no external fonts, trackers, embeds, or client-side JavaScript.
+- Front matter supplies `title`, `description`, and `order`. Set `feed: true` and a `date` to include a piece in `/feed.xml`. `order` determines footer navigation and llms reading order.
+- `/index.md` (and `/<page>.md` for additional pages) contains the source bytes, including front matter. Every content page links its Markdown and declares a `text/markdown` alternate. Cloudflare response types are configured in `public/_headers`.
+- `/llms.txt` lists the pages in reading order; `/llms-full.txt` concatenates those same sources. RSS and the sitemap are generated at build time.
+- The original SVG is served from `public/managed-client.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `5b1c250`, using illustrative tasks and built-in default harness assignments.
+- `drafts/first-piece/` preserves the earlier essay and its figures. These drafts are not published; the diagram-led site supersedes that version.
+
+The error page uses the same layout but has no Markdown alternate or feed entry. Future Markdown pages are picked up automatically; the sitemap includes HTML pages only.

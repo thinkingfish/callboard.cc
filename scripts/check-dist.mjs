@@ -1,0 +1,82 @@
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { resolve, relative, dirname, join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const root = resolve('dist');
+const origin = 'https://callboard.cc';
+const read = (path) => readFile(path, 'utf8');
+async function walk(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  return (await Promise.all(entries.map((entry) => entry.isDirectory()
+    ? walk(join(directory, entry.name))
+    : [join(directory, entry.name)]))).flat();
+}
+const decode = (text) => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+async function target(pathname) {
+  const path = resolve(root, `.${decodeURIComponent(pathname)}`);
+  assert(path === root || path.startsWith(`${root}/`), `Path escapes dist: ${pathname}`);
+  try {
+    const info = await stat(path);
+    return info.isDirectory() ? join(path, 'index.html') : path;
+  } catch {
+    return join(path, 'index.html');
+  }
+}
+const files = await walk(root);
+const html = files.filter((file) => file.endsWith('.html'));
+let links = 0;
+for (const file of html) {
+  const content = await read(file);
+  const route = '/' + relative(root, file).replace(/index\.html$/, '');
+  assert(!/<script\b/i.test(content), `Unexpected client-side script: ${file}`);
+  for (const match of content.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(decode(match[1]), origin + route);
+    if (url.origin !== origin) continue;
+    const destination = await target(url.pathname);
+    const body = await read(destination).catch(() => assert.fail(`Broken link in ${relative(root, file)}: ${match[1]}`));
+    if (url.hash && destination.endsWith('.html')) {
+      const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map((m) => decode(m[1]));
+      assert(ids.includes(decodeURIComponent(url.hash.slice(1))), `Missing fragment: ${match[1]} in ${file}`);
+    }
+    links++;
+  }
+}
+
+const sources = (await walk(resolve('src/pages'))).filter((file) => file.endsWith('.md'));
+const pages = await Promise.all(sources.map(async (file) => {
+  const raw = await read(file);
+  const slug = relative(resolve('src/pages'), file).replace(/\.md$/, '');
+  const order = Number(raw.match(/^order:\s*(\d+)\s*$/m)?.[1]);
+  assert(Number.isFinite(order), `Reading order required: ${file}`);
+  return { raw, slug, order };
+}));
+pages.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+const llms = await read(join(root, 'llms.txt'));
+let previous = -1;
+for (const page of pages) {
+  assert.equal(await read(join(root, `${page.slug}.md`)), page.raw, `Markdown differs: ${page.slug}`);
+  const route = page.slug === 'index' ? '/' : `/${page.slug}/`;
+  const pageHtml = await read(await target(route));
+  assert(pageHtml.includes(`type="text/markdown" href="/${page.slug}.md"`), `Missing Markdown alternate: ${route}`);
+  const position = llms.indexOf(`${origin}/${page.slug}.md`);
+  assert(position > previous, `Missing or unordered llms entry: ${page.slug}`);
+  previous = position;
+}
+assert.equal(await read(join(root, 'llms-full.txt')), pages.map((page) => page.raw).join('\n\n---\n\n'));
+assert((await read(join(root, '404.html'))).includes('Page not found.'));
+const feed = await read(join(root, 'feed.xml'));
+assert(feed.includes('<rss') && feed.includes('<item>'), 'RSS must contain a piece');
+const sitemapIndex = await read(join(root, 'sitemap-index.xml'));
+assert(sitemapIndex.includes('<sitemapindex'), 'Missing sitemap index');
+for (const file of files.filter((file) => /sitemap.*\.xml$/.test(file))) {
+  for (const match of (await read(file)).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const url = new URL(decode(match[1]));
+    assert(!/\.(md|txt)$/.test(url.pathname), 'Non-HTML content in sitemap');
+    await read(await target(url.pathname));
+  }
+}
+const headers = await read(join(root, '_headers'));
+assert(headers.includes('text/markdown'), 'Cloudflare Markdown MIME type missing');
+assert(!files.some((file) => file.endsWith('/CNAME')), 'Unexpected CNAME');
+assert(!files.some((file) => file.includes('/drafts/')), 'Drafts must not be published');
+console.log(`Checked ${html.length} HTML pages, ${links} local links/assets, ${pages.length} identical Markdown copies, llms files, RSS, sitemap, and 404.`);
