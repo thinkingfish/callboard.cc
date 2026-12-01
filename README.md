@@ -22,9 +22,21 @@ The build writes `dist/` and then checks internal links, fragment targets, local
 
 ## Cloudflare
 
-This follows MapSF's **Workers static assets** setup. Configure the build command as `pnpm build`; the output directory is **dist**. `wrangler.jsonc` points `assets.directory` to `./dist` and uses `not_found_handling: "404-page"`, which serves the generated `404.html` for missing routes. No server runtime or adapter is needed.
+This follows MapSF's **Workers static assets** setup: `wrangler.jsonc` serves `./dist` and sets `not_found_handling: "404-page"`, so a missing route gets the generated `404.html`. No server runtime or adapter is needed.
 
-Connecting the repository to Cloudflare, setting up preview builds, configuring the custom domain, and deploying are developer-managed steps. The build does none of them. No account ID, zone ID, or DNS change is stored in this repository.
+In Cloudflare Workers & Pages, connect this repository and configure:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `/` (the repository root; the dashboard may show it blank) |
+| Build command | `pnpm build` |
+| Deploy command | `pnpm exec wrangler deploy` |
+| Non-production deploy command | `pnpm exec wrangler versions upload` |
+| Production branch | `main` |
+| Node version | `24.20.0` |
+| Build environment variable | `PNPM_VERSION=12.3.4` |
+
+Connecting the repository, enabling preview builds, configuring the custom domain, and deploying are developer-managed steps. The build does none of them. No account ID, zone ID, or DNS change is stored in this repository.
 
 ## Content and layout
 

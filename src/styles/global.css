@@ -50,9 +50,10 @@ h2 { font-size: 1.45rem; letter-spacing: -.025em; }
 .person-node h3 { font-size: 1.1rem; margin-bottom: 12px; }
 .person-node p { font-size: 1rem; color: var(--muted); line-height: 1.65; }
 .node-foot { font-size: .875rem; padding-top: 20px; margin-top: auto; color: var(--muted); }
-.connector { height: 84px; position: relative; display: flex; justify-content: center; align-items: center; }
-.connector::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--strong-line); }
-.connector::after { content: ''; position: absolute; bottom: 1px; left: calc(50% - 4px); width: 7px; height: 7px; border-right: 1px solid var(--strong-line); border-bottom: 1px solid var(--strong-line); transform: rotate(45deg); }
+.connector { height: 84px; position: relative; display: flex; justify-content: center; align-items: center; background: linear-gradient(var(--strong-line), var(--strong-line)) 50% 0 / 1px 100% no-repeat; }
+.connector::before, .connector::after { content: ''; position: absolute; left: calc(50% - 3.5px); width: 7px; height: 7px; border-right: 1px solid var(--strong-line); border-bottom: 1px solid var(--strong-line); }
+.connector::before { top: 1px; transform: rotate(-135deg); }
+.connector::after { bottom: 1px; transform: rotate(45deg); }
 .connector span { z-index: 1; padding: 3px 12px; background: var(--paper); color: var(--muted); font-size: .875rem; }
 .coordinator { display: grid; grid-template-columns: 235px 1fr; padding: 28px 30px; gap: 32px; border: 1px solid var(--ink); background: var(--surface); }
 .coordinator h3 { font-size: 2rem; letter-spacing: -.045em; line-height: 1.2; margin-top: 7px; }

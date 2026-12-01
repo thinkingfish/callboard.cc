@@ -26,12 +26,12 @@ feed: true
 
 <p class="section-intro">An example setup, from the people directing the work to the agents doing it.</p>
 
-<div class="architecture" aria-label="A managed client coordinated by Callboard">
+<div class="architecture" role="group" aria-label="A managed client coordinated by Callboard">
 <div class="section-label">Direction &amp; judgment</div>
 <div class="decision-row">
 <article class="person-node">
 <h3>You, the developer</h3>
-<p>Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment.</p>
+<p>Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approval of each pull request’s description.</p>
 <span class="node-foot">Final decisions stay here</span>
 </article>
 <article class="person-node">
@@ -41,11 +41,11 @@ feed: true
 </article>
 <article class="person-node">
 <h3>Client advisor</h3>
-<p>Read each converged change and brief you before the PR body. Surface the choices, evidence, and remaining questions.</p>
+<p>When a review converges, read the change and brief you before the author drafts the pull request. Surface the choices, evidence, and remaining questions.</p>
 <span class="node-foot">Advises; doesn’t approve for you</span>
 </article>
 </div>
-<div class="connector top-connector" aria-hidden="true">
+<div class="connector top-connector">
 <span>decisions, delegations &amp; briefings</span>
 </div>
 <article class="coordinator">
@@ -54,11 +54,11 @@ feed: true
 <h3>Callboard</h3>
 </div>
 <div class="coordinator-copy">
-<p>Launch the right sessions. Route the next handoff. Hold delivery when you enter a conversation.</p>
+<p>Launch the right sessions. Route the next handoff, and hold it when you type into that session yourself.</p>
 <p>Show what needs attention. Record what happened.</p>
 </div>
 </article>
-<div class="records" aria-label="Callboard’s records">
+<div class="records" role="group" aria-label="Callboard’s records">
 <div>
 <span class="record-label">State in SQLite</span>
 <p>Assignments, handoffs, questions, events</p>
@@ -68,7 +68,7 @@ feed: true
 <p>Attributed rounds for pair and docs tasks</p>
 </div>
 </div>
-<div class="connector task-connector" aria-hidden="true">
+<div class="connector task-connector">
 <span>prompts go out · explicit signals come back</span>
 </div>
 <div class="client-scope">
@@ -77,7 +77,7 @@ feed: true
 <span class="eyebrow">Example client</span>
 <h3>Ship a dependable service</h3>
 </div>
-<span class="scope-note">One initiative · delivery on</span>
+<span class="scope-note">One initiative (a goal and its tasks) · handoffs sent automatically</span>
 </div>
 <p class="client-description">A customer or your own company, with its own bound Claude Code and Codex profiles.</p>
 <div class="task-grid">
@@ -144,7 +144,7 @@ feed: true
 </div>
 <p class="client-footer">Every task has its own branch. Every role has its own conversation and worktree.</p>
 </div>
-<p class="diagram-caption">All three built-in templates, with default harness assignments. Task titles are illustrative. The advisor is a standing client service, not a fourth template.</p>
+<p class="diagram-caption">All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing client service, not a fourth template.</p>
 </div>
 
 </section>
