@@ -8,7 +8,7 @@ Callboard is a coordinator for coding agents. It types each handoff into the nex
 
 ![Five steps: relay one exchange by hand; add explicit signals; predict turns while you still relay; deliver after checks pass; when order bugs appear, replay them in a seeded simulator.](sequence.svg)
 
-*Figure 1. The recommended build order. Deliver only after predictions match the turns you relay yourself. Add a test clock early.*
+*Figure 1. The recommended build order. Deliver only after predictions match the turns you relay yourself. Add a controllable clock early.*
 
 ## Automate a repeated handoff first
 
@@ -28,4 +28,4 @@ Difficult bugs involved event order: a reply arriving before delivery was record
 
 ## What it buys, and what it costs
 
-In a live review exchange, Callboard sent each handoff 1.3 to 2.5 seconds after the event that triggered it, with nobody relaying. It buys less routing and a record of events. Building it means owning session identity, uncertain delivery after a restart, account checks, pause and recovery rules, and tests of how those rules interact. For scale, the [Callboard repository](https://github.com/thinkingfish/callboard) at commit `39501af` grew from a new repository between November 28 and 30, 2026, to 301 commits and about 52,000 lines under `src/` and `test/`. Agent co-author lines appear on 240 of its 242 non-merge commits; the record does not measure my hours. If manual handoffs are not a recurring burden, this experience gives you no reason to build the system. [How these were measured](start-with-the-relay.md).
+In a live review exchange, Callboard sent each handoff 1.3 to 2.5 seconds after the event that triggered it, with nobody relaying. It buys less routing and a record of events. Building it means owning session identity, uncertain delivery after a restart, account checks, pause and recovery rules, and tests of how those rules interact. For scale, the [Callboard repository](https://github.com/thinkingfish/callboard) at commit `39501af` grew from a new repository between November 28 and 30, 2026, to 301 commits and about 52,000 lines under `src/` and `test/`. Agent co-author lines appear on 240 of its 242 non-merge commits; the record does not measure my hours. If manual handoffs are not a recurring burden, this experience gives you no reason to build the system. [How these were measured](start-with-the-relay.md#repository-scale).

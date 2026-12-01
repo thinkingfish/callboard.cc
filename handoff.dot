@@ -10,7 +10,7 @@ digraph handoff {
   node [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#334155", fontcolor="#172033", fontname="DejaVu Sans", fontsize=17, margin="0.2,0.14"];
   edge [color="#334155", fontcolor="#172033", fontname="DejaVu Sans", fontsize=14];
   pending [label="Predicted turn\nPending handoff", fillcolor="#B3CDE3"];
-  gate [label="Delivery checks\nIdentity · idle · clear input · no hold", fillcolor="#CCEBC5"];
+  gate [label="Delivery checks\nIdentity · profile · idle · clear input · no hold", fillcolor="#CCEBC5"];
   waiting [label="Keep pending\nShow waiting reason", fillcolor="#B3CDE3"];
   send [label="Send prompt", fillcolor="#FBB4AE"];
   pending -> gate;

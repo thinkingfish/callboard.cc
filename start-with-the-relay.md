@@ -32,7 +32,7 @@ The kickoff also capped an exchange at five reviewer rounds without convergence.
 
 For your own coordinator, start with a written account of one repeated exchange. Identify who may start it, what crosses the handoff, what evidence ends it, and what uncertainty returns it to a person. Then make the proposed next action visible before adding automatic execution. That recommendation follows directly from the narrow relay Callboard began with.
 
-The benefit recorded here is concrete: a live author–reviewer exchange proceeded through findings, revision, and convergence without anyone relaying a prompt. Each handoff went out 1.3 to 2.5 seconds after the event that triggered it, as the author session measured. That observation does not measure overall engineering productivity. The cost visible in the same record is the machinery surrounding delivery: verified sessions (launched by Callboard and confirmed under the assigned account and role), profile binding, explicit pauses, revision tracking, and reconciliation after interruption. [2]
+The benefit recorded here is concrete: a live author–reviewer exchange proceeded through findings, revision, and convergence without anyone relaying a prompt. Each handoff went out 1.3 to 2.5 seconds after the event that triggered it, as the author session measured. That observation does not measure overall engineering productivity. The cost visible in the same record is the machinery surrounding delivery: verified sessions (launched by Callboard for the assigned role, with the session ID confirmed from harness records under the bound account profile), profile binding, explicit pauses, revision tracking, and reconciliation after interruption. [2][3]
 
 If you rarely perform the relay, those obligations may outweigh its removal. If you perform it repeatedly, they tell you what a first version must account for. The first milestone asked for a CLI, a status command, and an attention list; a richer terminal interface could wait. A small interface was enough to test whether the underlying responsibility was worth automating. [1]
 
@@ -48,5 +48,6 @@ References throughout this piece use `callboard@39501af`: the [Callboard reposit
 
 1. `callboard@39501af:docs/kickoff-m1.md:3,7–61` — motivation, selected inputs, launch rules, pauses, cap, and initial interface.
 2. `callboard@39501af:docs/journal/2026-11-28-m1-core.md:70–205` — live automatic exchange, independent review findings, and the delivery machinery.
+3. `callboard@39501af:docs/design-m1.md:101–106` — confirmation from harness session records under the bound profile.
 
 [Back to takeaways](index.md) · [Next: Signals before automation](signals-before-automation.md)

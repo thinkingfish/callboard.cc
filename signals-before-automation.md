@@ -20,7 +20,7 @@ The response preserved the explicit protocol. Briefings now explained who was sp
 
 ## Observe before delivering
 
-I called the prediction-only stage shadow mode: Callboard predicted each turn while I still relayed every prompt. My acceptance bar for it was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. The pause mattered because signed review rounds showed who acted, but did not fully capture when I had held the relay for a decision. [1]
+I called the prediction-only stage shadow mode: Callboard predicted each turn while I still relayed every prompt. My acceptance bar for it was two complete exchanges, including a decision pause (an agent's question that stopped the exchange until I answered), with no wrong role or account and no missed pause. I would mark the predictions and turn on delivery myself after reading the report. I marked each prediction myself because the signed review rounds record who acted, not when I held the relay to make a decision. [1]
 
 The core journal records two completed exchanges with every prediction marked right. In the exchange with a question, Callboard predicted that it was waiting on me and held until I answered. These were observations against a defined bar, not proof that every possible future exchange would be routed correctly. Later, a live exchange ran with automatic delivery and no manual relay. [2]
 
@@ -34,7 +34,7 @@ Knowing whose turn comes next does not mean it is safe to type into their sessio
 
 ![A predicted turn becomes a pending handoff. Delivery checks either send the prompt or keep the handoff pending with a reason, and the next pass runs the checks again.](handoff.svg)
 
-*Figure 1. How a predicted turn reaches an agent's session, drawn from `callboard@39501af:docs/design-m1.md:101–156`. A handoff that fails any check stays pending with its reason shown, and every later pass checks again. A typed hold fails the check until the developer releases it. The figure describes that revision; later revisions may differ.*
+*Figure 1. How a predicted turn reaches an agent's session, drawn from `callboard@39501af:docs/design-m1.md:101–156`. A handoff that fails any check stays pending with its reason shown, and Callboard's watcher, which repeats its checks in a loop, checks it again on every later pass. A typed hold fails the check until the developer releases it. The figure describes that revision; later revisions may differ.*
 
 | Figure element | Evidence in the same design note |
 | --- | --- |
