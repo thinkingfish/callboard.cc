@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1700" viewBox="0 0 1600 1700" role="img" aria-labelledby="title desc">
 <title id="title">One client, fully coordinated by Callboard</title>
-<desc id="desc">Illustrative setup with one initiative and one task per built-in template. The developer retains decisions and delegates operations to a lead agent. Callboard launches and routes work, gates delivery, and records state. A pair task has a Claude author and Codex reviewer; a docs task has a Codex author and Claude editor; a solo task has a Claude worker with no reviewer. All use the example client’s bound profiles. Requests for human judgment return through Callboard. A per-client advisor briefs the developer on converged changes before the PR body. This is a logical scope, not operating-system isolation.</desc>
+<desc id="desc">Illustrative setup with one initiative and one task per built-in template. The developer retains decisions and delegates operations to a lead agent. Callboard launches and routes work, gates delivery, and records state. A pair task has a Claude author and Codex reviewer; a docs task has a Codex author and Claude editor with behavior-change checks; a solo task has a Claude worker with no reviewer. All use the example client’s bound profiles. Requests for human judgment return through Callboard. A per-client advisor pool with shared client memory briefs the developer on converged changes before the PR body and answers questions in the console. This is a logical scope, not operating-system isolation.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#475569"/></marker></defs>
 <rect x="0" y="0" width="1600" height="1700" rx="0" fill="#f8fafc" stroke="#f8fafc" stroke-width="1.5"/>
 <text x="50" y="57" font-family="DejaVu Sans, sans-serif" font-size="34" font-weight="700" fill="#172033" text-anchor="start">One client, fully coordinated</text>
 <text x="50" y="91" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">A hypothetical setup • every built-in template represented • automatic delivery enabled</text>
-<text x="50" y="131" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#475569" text-anchor="start">CONTROL PLANE  /  Developer + lead + advisor + Callboard</text>
+<text x="50" y="131" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#475569" text-anchor="start">CONTROL PLANE  /  Developer + lead + Callboard + records</text>
 <rect x="50" y="150" width="450" height="190" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
 <text x="73" y="185" font-family="DejaVu Sans, sans-serif" font-size="25" font-weight="700" fill="#172033" text-anchor="start">Developer</text>
 <text x="73" y="220" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172033" text-anchor="start">Chooses goals, roles, and accounts</text>
@@ -44,8 +44,8 @@
 <text x="75" y="735" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#475569" text-anchor="start">One account context: bound Claude Code profile + bound Codex profile; no fallback to another client.</text>
 <rect x="75" y="760" width="1450" height="112" rx="14" fill="#B3CDE3" stroke="#94a3b8" stroke-width="1.5"/>
 <text x="98" y="794" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#172033" text-anchor="start">Standing service: client advisor</text>
-<text x="98" y="825" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172033" text-anchor="start">Callboard sends each converged pair/docs change here → a briefing for the developer before the PR body.</text>
-<text x="98" y="852" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#475569" text-anchor="start">One per client; its own lifecycle and memory. Advisory only: the developer keeps the decision.</text>
+<text x="98" y="825" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172033" text-anchor="start">Callboard sends converged pair/docs changes here → a briefing before the PR body; also answers console questions.</text>
+<text x="98" y="852" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#475569" text-anchor="start">Per-client pool with shared client memory and its own lifecycle. Advisory only: the developer keeps the decision.</text>
 <rect x="75" y="900" width="1450" height="535" rx="14" fill="#F2F2F2" stroke="#94a3b8" stroke-width="1.5"/>
 <text x="98" y="939" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#172033" text-anchor="start">Initiative: Ship a dependable service</text>
 <text x="98" y="969" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#475569" text-anchor="start">Delivery ON · advisor ON  •  one repository shown  •  each task has its own branch and role worktrees</text>
@@ -74,7 +74,7 @@
 <text x="618" y="1232" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#475569" text-anchor="start">Separate conversation + worktree</text>
 <text x="600" y="1285" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">Same review loop, with a docs charter</text>
 <text x="600" y="1314" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">Pinned sources + named reader goals</text>
-<text x="600" y="1343" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">Text-only checks + reader trials</text>
+<text x="600" y="1343" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">Behavior-change check + reader trials</text>
 <rect x="1060" y="995" width="440" height="415" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
 <rect x="1076" y="1011" width="100" height="31" rx="8" fill="#FBB4AE" stroke="#94a3b8" stroke-width="1.5"/>
 <text x="1088" y="1033" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#172033" text-anchor="start">solo</text>
@@ -92,7 +92,7 @@
 <text x="75" y="1500" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#475569" text-anchor="start">The task titles are examples. Harness assignments shown are built-in defaults; plans can override them.</text>
 <text x="50" y="1551" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#172033" text-anchor="start">Reading the picture</text>
 <text x="50" y="1580" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">Boxes group responsibility and client scope. Arrows carry commands, prompts, or recorded evidence—not code ownership.</text>
-<text x="50" y="1608" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">“Fully managed” means coordinated lifecycle with human decisions retained. Client scope here is not an OS isolation boundary.</text>
-<text x="50" y="1649" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#475569" text-anchor="start">Evidence: callboard@5b1c250 • src/launch.ts: BUILTIN_TEMPLATES • src/delegate.ts • src/advisor.ts • docs/design-m1.md</text>
+<text x="50" y="1608" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172033" text-anchor="start">“Fully coordinated” means coordinated lifecycle with human decisions retained. Client scope here is not an OS isolation boundary.</text>
+<text x="50" y="1649" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#475569" text-anchor="start">Evidence: callboard@0bdf4ce • src/launch.ts: BUILTIN_TEMPLATES • src/delegate.ts • src/advisor.ts • docs/design-m1.md</text>
 <text x="50" y="1675" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" fill="#475569" text-anchor="start">Conceptual snapshot, 2026-12-01. Three built-in templates; custom templates not inventoried. No live client data used.</text>
 </svg>

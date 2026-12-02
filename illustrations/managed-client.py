@@ -7,7 +7,7 @@ import sys, subprocess, re, html, hashlib
 from PIL import ImageFont
 if len(sys.argv)!=2: raise SystemExit('Usage: managed-client.py /path/to/callboard')
 root=Path(sys.argv[1])
-rev='5b1c250e4d3b158849ddb8e70e9665d399415d03'
+rev='0bdf4cee213e22ae38ec950edb94fc34de4f2407'
 def source(path): return subprocess.check_output(['git','-C',str(root),'show',f'{rev}:{path}'],text=True)
 launch=source('src/launch.ts')
 block=launch.split('export const BUILTIN_TEMPLATES:',1)[1].split('\n};',1)[0]
@@ -19,12 +19,13 @@ for i,name in enumerate(names):
  roles[name]=dict(re.findall(r"(author|reviewer|worker): \{ harness: '(\w+)'",chunk))
 assert roles=={'pair':{'author':'claude','reviewer':'codex'},'solo':{'worker':'claude'},'docs':{'author':'codex','reviewer':'claude'}}
 assert "labels: { reviewer: 'editor' }" in block
-assert 'export function ensureAdvisor' in source('src/advisor.ts')
+advisor_src=source('src/advisor.ts')
+assert 'export function ensureAdvisor' in advisor_src and 'export function maxSessions' in advisor_src
 assert 'NEVER_DELEGATED' in source('src/delegate.ts')
-assert 'docs' in source('src/core/docs.ts')
+assert '[behavior-change]' in source('src/core/docs.ts')
 W,H=1600,1700
 shift=0
-out=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1700" viewBox="0 0 1600 1700" role="img" aria-labelledby="title desc">', '<title id="title">One client, fully coordinated by Callboard</title>', '<desc id="desc">Illustrative setup with one initiative and one task per built-in template. The developer retains decisions and delegates operations to a lead agent. Callboard launches and routes work, gates delivery, and records state. A pair task has a Claude author and Codex reviewer; a docs task has a Codex author and Claude editor; a solo task has a Claude worker with no reviewer. All use the example client’s bound profiles. Requests for human judgment return through Callboard. A per-client advisor briefs the developer on converged changes before the PR body. This is a logical scope, not operating-system isolation.</desc>', '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#475569"/></marker></defs>']
+out=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1700" viewBox="0 0 1600 1700" role="img" aria-labelledby="title desc">', '<title id="title">One client, fully coordinated by Callboard</title>', '<desc id="desc">Illustrative setup with one initiative and one task per built-in template. The developer retains decisions and delegates operations to a lead agent. Callboard launches and routes work, gates delivery, and records state. A pair task has a Claude author and Codex reviewer; a docs task has a Codex author and Claude editor with behavior-change checks; a solo task has a Claude worker with no reviewer. All use the example client’s bound profiles. Requests for human judgment return through Callboard. A per-client advisor pool with shared client memory briefs the developer on converged changes before the PR body and answers questions in the console. This is a logical scope, not operating-system isolation.</desc>', '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#475569"/></marker></defs>']
 fontpath='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 C={'ink':'#172033','muted':'#475569','line':'#94a3b8','white':'#ffffff','gray':'#F2F2F2','green':'#CCEBC5','blue':'#B3CDE3','pink':'#FBB4AE'}
 shapes=[]
@@ -48,7 +49,7 @@ def arrow(x1,y1,x2,y2,both=False):
 box(0,0,W,H,'#f8fafc',stroke='#f8fafc',radius=0)
 text(50,57,'One client, fully coordinated',34,True)
 text(50,91,'A hypothetical setup • every built-in template represented • automatic delivery enabled',19,color='muted')
-text(50,131,'CONTROL PLANE  /  Developer + lead + advisor + Callboard',16,True,color='muted')
+text(50,131,'CONTROL PLANE  /  Developer + lead + Callboard + records',16,True,color='muted')
 box(50,150,450,190,'white');text(73,185,'Developer',25,True)
 lines(73,220,['Chooses goals, roles, and accounts','Grants scoped authority to the lead','Answers questions; controls delivery','Can enter a session and hold handoffs'],18,width=405)
 box(550,150,450,190,'white');text(573,185,'Lead agent',25,True)
@@ -73,8 +74,8 @@ text(75,702,'EXAMPLE CLIENT',23,True)
 text(75,735,'One account context: bound Claude Code profile + bound Codex profile; no fallback to another client.',18,color='muted',width=1450)
 box(75,760,1450,112,'blue')
 text(98,794,'Standing service: client advisor',22,True)
-text(98,825,'Callboard sends each converged pair/docs change here → a briefing for the developer before the PR body.',18,width=1380)
-text(98,852,'One per client; its own lifecycle and memory. Advisory only: the developer keeps the decision.',17,color='muted',width=1380)
+text(98,825,'Callboard sends converged pair/docs changes here → a briefing before the PR body; also answers console questions.',18,width=1380)
+text(98,852,'Per-client pool with shared client memory and its own lifecycle. Advisory only: the developer keeps the decision.',17,color='muted',width=1380)
 shift=140
 box(75,760,1450,535,'gray')
 text(98,799,'Initiative: Ship a dependable service',23,True)
@@ -95,7 +96,7 @@ for x,(name,title,r1,r2) in zip(xs,items):
   text(x+38,1068,role2+' · '+label[roles[name][r2]],19,True,width=365)
   text(x+38,1092,'Separate conversation + worktree',16,color='muted',width=365)
   if name=='pair': ss=['Callboard relays submission → review', 'Findings return; revisions are reviewed', 'Convergence → advisor → PR-body approval']
-  else:ss=['Same review loop, with a docs charter','Pinned sources + named reader goals','Text-only checks + reader trials']
+  else:ss=['Same review loop, with a docs charter','Pinned sources + named reader goals','Behavior-change check + reader trials']
   lines(x+20,1145,ss,17,29,400)
  else:
   box(x+20,1040,400,66,'blue',radius=9)
@@ -106,7 +107,7 @@ text(98,1334,'DATA PLANE  /  Authors, reviewers, editor, and worker do the work;
 text(75,1360,'The task titles are examples. Harness assignments shown are built-in defaults; plans can override them.',16,color='muted',width=1450)
 text(50,1411,'Reading the picture',18,True)
 text(50,1440,'Boxes group responsibility and client scope. Arrows carry commands, prompts, or recorded evidence—not code ownership.',17,width=1500)
-text(50,1468,'“Fully managed” means coordinated lifecycle with human decisions retained. Client scope here is not an OS isolation boundary.',17,width=1500)
+text(50,1468,'“Fully coordinated” means coordinated lifecycle with human decisions retained. Client scope here is not an OS isolation boundary.',17,width=1500)
 text(50,1509,'Evidence: callboard@'+rev[:7]+' • src/launch.ts: BUILTIN_TEMPLATES • src/delegate.ts • src/advisor.ts • docs/design-m1.md',15,color='muted',width=1500)
 text(50,1535,'Conceptual snapshot, 2026-12-01. Three built-in templates; custom templates not inventoried. No live client data used.',15,color='muted',width=1500)
 out.append('</svg>')

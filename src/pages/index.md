@@ -15,38 +15,33 @@ feed: true
 
 <p class="intro-copy">Callboard carries work between authors and reviewers, keeps track of what’s waiting, and brings the decisions back to you.</p>
 
-<p class="intro-links"><a href="https://github.com/thinkingfish/callboard">Explore the repository</a><span aria-hidden="true">/</span><a href="https://github.com/thinkingfish/callboard/tree/5b1c250e4d3b158849ddb8e70e9665d399415d03/docs/design-m1.md">Read the design</a></p>
+<p class="intro-links"><a href="https://github.com/thinkingfish/callboard">Explore the repository</a><span aria-hidden="true">/</span><a href="https://github.com/thinkingfish/callboard/blob/main/docs/design-m1.md">Read the design</a></p>
 </section>
 
 <section id="how-it-works" aria-labelledby="diagram-title">
 <div class="section-heading">
 <h2 id="diagram-title">One client, fully coordinated</h2>
-<a class="small-link" href="/managed-client.svg">Open the original SVG</a>
+<a class="small-link" href="/managed-client.svg">Open the SVG diagram</a>
 </div>
 
-<p class="section-intro">An example setup, from the people directing the work to the agents doing it.</p>
+<p class="section-intro">An example setup, from direction and judgment to the agents doing the work.</p>
 
 <div class="architecture" role="group" aria-label="A managed client coordinated by Callboard">
 <div class="section-label">Direction &amp; judgment</div>
 <div class="decision-row">
 <article class="person-node">
 <h3>You, the developer</h3>
-<p>Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approval of each pull request’s description.</p>
+<p>Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approving each pull request’s description before the author pushes and opens it.</p>
 <span class="node-foot">Final decisions stay here</span>
 </article>
 <article class="person-node">
 <h3>Lead agent</h3>
 <p>Plan and check work across tasks. Start ready work and handle follow-up within the authority you delegate.</p>
-<span class="node-foot">Acts within a scoped delegation</span>
-</article>
-<article class="person-node">
-<h3>Client advisor</h3>
-<p>When a review converges, read the change and brief you before the author drafts the pull request. Surface the choices, evidence, and remaining questions.</p>
-<span class="node-foot">Advises; doesn’t approve for you</span>
+<span class="node-foot">Acts within a scoped delegation · cannot answer as you</span>
 </article>
 </div>
 <div class="connector top-connector">
-<span>decisions, delegations &amp; briefings</span>
+<span>questions, decisions &amp; delegations</span>
 </div>
 <article class="coordinator">
 <div class="coordinator-name">
@@ -69,21 +64,38 @@ feed: true
 </div>
 </div>
 <div class="connector task-connector">
-<span>prompts go out · explicit signals come back</span>
+<span>prompts go out · explicit signals come back (submit, review, done, ask)</span>
 </div>
 <div class="client-scope">
 <div class="client-heading">
 <div>
 <span class="eyebrow">Example client</span>
-<h3>Ship a dependable service</h3>
+<h3>One bound account context</h3>
+</div>
+</div>
+<p class="client-description">A customer or your own company, with its own bound Claude Code and Codex profiles.</p>
+<article class="advisor-service">
+<div class="advisor-head">
+<span class="eyebrow">Standing service</span>
+<h4>Client advisor</h4>
+</div>
+<div class="advisor-copy">
+<p>A per-client advisor pool with shared client memory. When a pair or docs review converges, an advisor reads the change and briefs you before the author drafts the pull request; it also answers questions about what you read in the console.</p>
+<span class="node-foot">Uses this client’s bound profiles · advises; doesn’t approve for you</span>
+</div>
+</article>
+<div class="initiative-scope">
+<div class="initiative-heading">
+<div>
+<span class="eyebrow">Example initiative</span>
+<h4>Ship a dependable service</h4>
 </div>
 <span class="scope-note">One initiative (a goal and its tasks) · handoffs sent automatically</span>
 </div>
-<p class="client-description">A customer or your own company, with its own bound Claude Code and Codex profiles.</p>
 <div class="task-grid">
 <article class="task">
 <span class="template-label">pair</span>
-<h4>Implement a retry policy</h4>
+<h5>Implement a retry policy</h5>
 <div class="roles">
 <div class="role">
 <span>Author</span>
@@ -103,7 +115,7 @@ feed: true
 </article>
 <article class="task">
 <span class="template-label">docs</span>
-<h4>Explain the retry policy</h4>
+<h5>Explain the retry policy</h5>
 <div class="roles">
 <div class="role">
 <span>Author</span>
@@ -117,13 +129,13 @@ feed: true
 <ul class="task-steps">
 <li>Write against pinned sources</li>
 <li>Review for named readers</li>
-<li>Check the text; run reader trials</li>
+<li>Check for code behavior changes; run reader trials</li>
 </ul>
 <p class="task-note">The same review loop, with a docs charter.</p>
 </article>
 <article class="task">
 <span class="template-label">solo</span>
-<h4>Refresh the local tools</h4>
+<h5>Refresh the local tools</h5>
 <div class="roles">
 <div class="role">
 <span>Worker</span>
@@ -142,9 +154,10 @@ feed: true
 <p class="task-note">One worker. No reviewer or review thread.</p>
 </article>
 </div>
-<p class="client-footer">Every task has its own branch. Every role has its own conversation and worktree.</p>
+<p class="client-footer">Every task has its own branch, with separate conversations and worktrees for each role.</p>
 </div>
-<p class="diagram-caption">All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing client service, not a fourth template.</p>
+</div>
+<p class="diagram-caption">All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing per-client service, not a fourth template.</p>
 </div>
 
 </section>
@@ -175,8 +188,8 @@ The implementation, design decisions, and engineering journal live together in t
 
 <nav aria-label="Project resources">
 <a href="https://github.com/thinkingfish/callboard">Source code</a>
-<a href="https://github.com/thinkingfish/callboard/tree/5b1c250e4d3b158849ddb8e70e9665d399415d03/docs/design-m1.md">Design notes</a>
-<a href="https://github.com/thinkingfish/callboard/tree/5b1c250e4d3b158849ddb8e70e9665d399415d03/docs/journal">Engineering journal</a>
+<a href="https://github.com/thinkingfish/callboard/blob/main/docs/design-m1.md">Design notes</a>
+<a href="https://github.com/thinkingfish/callboard/tree/main/docs/journal">Engineering journal</a>
 <a href="https://github.com/thinkingfish/callboard/issues">Issues</a>
 </nav>
 </section>
