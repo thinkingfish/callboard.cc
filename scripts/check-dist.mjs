@@ -1,12 +1,19 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { resolve, relative, dirname, join } from 'node:path';
+import { resolve, relative, join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = resolve('dist');
 const origin = 'https://callboard.cc';
 const read = (path) => readFile(path, 'utf8');
+const stripFrontmatter = (source) => source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '');
+
 async function walk(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch {
+    return [];
+  }
   return (await Promise.all(entries.map((entry) => entry.isDirectory()
     ? walk(join(directory, entry.name))
     : [join(directory, entry.name)]))).flat();
@@ -42,19 +49,29 @@ for (const file of html) {
   }
 }
 
-const sources = (await walk(resolve('src/pages'))).filter((file) => file.endsWith('.md'));
-const pages = await Promise.all(sources.map(async (file) => {
-  const raw = await read(file);
-  const slug = relative(resolve('src/pages'), file).replace(/\.md$/, '');
-  const order = Number(raw.match(/^order:\s*(\d+)\s*$/m)?.[1]);
+const pageSources = (await walk(resolve('src/pages'))).filter((file) => file.endsWith('.md'));
+const companionSources = (await walk(resolve('src/markdown'))).filter((file) => file.endsWith('.md'));
+const bySlug = new Map();
+for (const file of pageSources) {
+  bySlug.set(relative(resolve('src/pages'), file).replace(/\.md$/, ''), file);
+}
+for (const file of companionSources) {
+  bySlug.set(relative(resolve('src/markdown'), file).replace(/\.md$/, ''), file);
+}
+
+const pages = await Promise.all([...bySlug.entries()].map(async ([slug, file]) => {
+  const full = await read(file);
+  const order = Number(full.match(/^order:\s*(\d+)\s*$/m)?.[1]);
   assert(Number.isFinite(order), `Reading order required: ${file}`);
-  return { raw, slug, order };
+  return { raw: stripFrontmatter(full), slug, order };
 }));
 pages.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 const llms = await read(join(root, 'llms.txt'));
 let previous = -1;
 for (const page of pages) {
-  assert.equal(await read(join(root, `${page.slug}.md`)), page.raw, `Markdown differs: ${page.slug}`);
+  const publishedMd = await read(join(root, `${page.slug}.md`));
+  assert.equal(publishedMd, page.raw, `Markdown differs: ${page.slug}`);
+  assert(!/<(?:div|section|article|span)\b/i.test(publishedMd), `HTML layout markup found in Markdown export: ${page.slug}`);
   const route = page.slug === 'index' ? '/' : `/${page.slug}/`;
   const pageHtml = await read(await target(route));
   assert(pageHtml.includes(`type="text/markdown" href="/${page.slug}.md"`), `Missing Markdown alternate: ${route}`);
@@ -80,4 +97,4 @@ const headers = await read(join(root, '_headers'));
 assert(headers.includes('text/markdown'), 'Cloudflare Markdown MIME type missing');
 assert(!files.some((file) => file.endsWith('/CNAME')), 'Unexpected CNAME');
 assert(!files.some((file) => file.includes('/drafts/')), 'Drafts must not be published');
-console.log(`Checked ${html.length} HTML pages, ${links} local links/assets, ${pages.length} identical Markdown copies, llms files, RSS, sitemap, and 404.`);
+console.log(`Checked ${html.length} HTML pages, ${links} local links/assets, ${pages.length} clean Markdown exports, llms files, RSS, sitemap, and 404.`);

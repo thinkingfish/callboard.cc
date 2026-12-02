@@ -10,7 +10,7 @@ const pages = await getPages();
     <span>Diagram based on <a href={`${site.repository}/commit/${site.revision}`}>{site.revision.slice(0, 7)}</a> · <a href={site.source}>Site source</a></span>
   </div>
   <nav aria-label="Pages and text versions">
-    {pages.map((page) => <a href={page.url}>{page.title}</a>)}
+    {pages.map((page) => <a href={page.url} aria-current={page.url === Astro.url.pathname ? 'page' : undefined}>{page.title}</a>)}
     {markdown && <a href={markdown}>This page as Markdown</a>}
     <a href="/feed.xml">RSS</a>
     <a href="/llms.txt">llms.txt</a>

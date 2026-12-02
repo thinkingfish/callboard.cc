@@ -25,27 +25,35 @@ assert 'NEVER_DELEGATED' in source('src/delegate.ts')
 assert '[behavior-change]' in source('src/core/docs.ts')
 W,H=1600,1700
 shift=0
-out=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1700" viewBox="0 0 1600 1700" role="img" aria-labelledby="title desc">', '<title id="title">One client, fully coordinated by Callboard</title>', '<desc id="desc">Illustrative setup with one initiative and one task per built-in template. The developer retains decisions and delegates operations to a lead agent. Callboard launches and routes work, gates delivery, and records state. A pair task has a Claude author and Codex reviewer; a docs task has a Codex author and Claude editor with behavior-change checks; a solo task has a Claude worker with no reviewer. All use the example client’s bound profiles. Requests for human judgment return through Callboard. A per-client advisor pool with shared client memory briefs the developer on converged changes before the PR body and answers questions in the console. This is a logical scope, not operating-system isolation.</desc>', '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#475569"/></marker></defs>']
+out=[
+ '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1700" viewBox="0 0 1600 1700" role="img" aria-labelledby="title desc">',
+ '<title id="title">One client, fully coordinated by Callboard</title>',
+ '<desc id="desc">Illustrative setup with one initiative and one task per built-in template. The developer retains decisions and delegates operations to a lead agent. Callboard launches and routes work, gates delivery, and records state. A pair task has a Claude author and Codex reviewer; a docs task has a Codex author and Claude editor with behavior-change checks; a solo task has a Claude worker with no reviewer. All use the example client’s bound profiles. Requests for human judgment return through Callboard. A per-client advisor pool with shared client memory briefs the developer on converged changes before the PR body and answers questions in the console. This is a logical scope, not operating-system isolation.</desc>',
+ '<style>@media (prefers-color-scheme: dark){.canvas{fill:#11161c;stroke:#11161c}.box-white{fill:#1a222c;stroke:#6c7b8f}.box-gray{fill:#222b36;stroke:#6c7b8f}.box-blue{fill:#1e3348;stroke:#6c7b8f}.box-green{fill:#1d3324;stroke:#5d8a6a}.box-pink{fill:#5c272c;stroke:#9f6269}.box-client{fill:#1a222c;stroke:#8fa0b5}.t-ink{fill:#e5e9f0}.t-muted{fill:#a8b3c2}.t-blue-muted{fill:#b8cde0}.t-pink{fill:#fce7e6}.arrow-line{stroke:#94a3b8}.arrow-head{fill:#94a3b8}}</style>',
+ '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow-head" d="M0 0 L10 5 L0 10Z" fill="#475569"/></marker></defs>'
+]
 fontpath='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 C={'ink':'#172033','muted':'#475569','line':'#94a3b8','white':'#ffffff','gray':'#F2F2F2','green':'#CCEBC5','blue':'#B3CDE3','pink':'#FBB4AE'}
 shapes=[]
-def box(x,y,w,h,fill='white',stroke='#94a3b8',radius=14):
+def box(x,y,w,h,fill='white',stroke='#94a3b8',radius=14,cls=None):
  y += shift if y>=760 else 0
  assert 0<=x<x+w<=W and 0<=y<y+h<=H
- out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{C.get(fill,fill)}" stroke="{stroke}" stroke-width="1.5"/>')
-def text(x,y,s,size=20,bold=False,color='ink',width=None,anchor='start'):
+ c=cls or ('canvas' if fill=='#f8fafc' else f'box-{fill}')
+ out.append(f'<rect class="{c}" x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{C.get(fill,fill)}" stroke="{stroke}" stroke-width="1.5"/>')
+def text(x,y,s,size=20,bold=False,color='ink',width=None,anchor='start',cls=None):
  y += shift if y>=760 else 0
  font=ImageFont.truetype(fontpath.replace('.ttf','-Bold.ttf') if bold else fontpath,size)
  length=font.getlength(s)
  if width is not None: assert length<=width,(s,length,width)
  left=x-length/2 if anchor=='middle' else x
  assert left>=0 and left+length<=W and y-size>=0 and y<=H
- out.append(f'<text x="{x}" y="{y}" font-family="DejaVu Sans, sans-serif" font-size="{size}" font-weight="{700 if bold else 400}" fill="{C.get(color,color)}" text-anchor="{anchor}">{html.escape(s)}</text>')
+ c=cls or f't-{color}'
+ out.append(f'<text class="{c}" x="{x}" y="{y}" font-family="DejaVu Sans, sans-serif" font-size="{size}" font-weight="{700 if bold else 400}" fill="{C.get(color,color)}" text-anchor="{anchor}">{html.escape(s)}</text>')
 def lines(x,y,ss,size=19,gap=28,width=420):
  for i,s in enumerate(ss):text(x,y+i*gap,s,size,width=width)
 def arrow(x1,y1,x2,y2,both=False):
  assert x1==x2 or y1==y2
- out.append(f'<path d="M{x1} {y1} L{x2} {y2}" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)"'+(' marker-start="url(#arrow)"' if both else '')+'/>')
+ out.append(f'<path class="arrow-line" d="M{x1} {y1} L{x2} {y2}" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)"'+(' marker-start="url(#arrow)"' if both else '')+'/>')
 box(0,0,W,H,'#f8fafc',stroke='#f8fafc',radius=0)
 text(50,57,'One client, fully coordinated',34,True)
 text(50,91,'A hypothetical setup • every built-in template represented • automatic delivery enabled',19,color='muted')
@@ -69,13 +77,13 @@ lines(75,485,['Launches verified sessions using the client’s profiles • pred
               'Records who acted and what is pending • tracks review, follow-up, and task lifecycle'],20,gap=31,width=1440)
 arrow(570,590,570,654);text(590,625,'briefings + handoff prompts',17,color='muted',width=340)
 arrow(1110,654,1110,590);text(1130,625,'submit · review · done · ask',17,color='muted',width=410)
-box(50,660,1500,855,'white',stroke='#64748b')
+box(50,660,1500,855,'white',stroke='#64748b',cls='box-client')
 text(75,702,'EXAMPLE CLIENT',23,True)
 text(75,735,'One account context: bound Claude Code profile + bound Codex profile; no fallback to another client.',18,color='muted',width=1450)
 box(75,760,1450,112,'blue')
 text(98,794,'Standing service: client advisor',22,True)
 text(98,825,'Callboard sends converged pair/docs changes here → a briefing before the PR body; also answers console questions.',18,width=1380)
-text(98,852,'Per-client pool with shared client memory and its own lifecycle. Advisory only: the developer keeps the decision.',17,color='muted',width=1380)
+text(98,852,'Per-client pool with shared client memory and its own lifecycle. Advisory only: the developer keeps the decision.',17,color='muted',width=1380,cls='t-blue-muted')
 shift=140
 box(75,760,1450,535,'gray')
 text(98,799,'Initiative: Ship a dependable service',23,True)
@@ -85,7 +93,7 @@ items=[('pair','Task 1 · Implement retry policy','author','reviewer'),('docs','
 label={'claude':'Claude Code','codex':'Codex'}
 for x,(name,title,r1,r2) in zip(xs,items):
  box(x,855,440,415,'white')
- box(x+16,871,100,31,'pink',radius=8);text(x+28,893,name,17,True)
+ box(x+16,871,100,31,'pink',radius=8);text(x+28,893,name,17,True,cls='t-pink')
  text(x+20,935,title,20,True,width=400)
  box(x+20,958,400,66,'gray',radius=9)
  role1=r1.capitalize();text(x+38,986,role1+' · '+label[roles[name][r1]],19,True,width=365)
@@ -101,7 +109,7 @@ for x,(name,title,r1,r2) in zip(xs,items):
  else:
   box(x+20,1040,400,66,'blue',radius=9)
   text(x+38,1068,'Completion report',19,True,width=365)
-  text(x+38,1092,'callboard done → recorded outcome',16,color='muted',width=365)
+  text(x+38,1092,'callboard done → recorded outcome',16,color='muted',width=365,cls='t-blue-muted')
   lines(x+20,1145,['One worker; no reviewer or review thread','A chore with an observable result','Questions still use callboard ask'],17,29,400)
 text(98,1334,'DATA PLANE  /  Authors, reviewers, editor, and worker do the work; Callboard coordinates their turns.',18,True,width=1410)
 text(75,1360,'The task titles are examples. Harness assignments shown are built-in defaults; plans can override them.',16,color='muted',width=1450)
