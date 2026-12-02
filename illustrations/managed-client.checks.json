@@ -1,12 +1,12 @@
 {
-  "baseline": "callboard@5b1c250e4d3b158849ddb8e70e9665d399415d03",
+  "baseline": "callboard@0bdf4cee213e22ae38ec950edb94fc34de4f2407",
   "scope": "Illustrative client, all three built-in templates. Not a live-client inventory.",
   "provenance": {
     "templates and role defaults": "src/launch.ts:BUILTIN_TEMPLATES",
     "developer and lead authority": "src/delegate.ts:KIND_HELP, NEVER_DELEGATED",
-    "advisor": "src/advisor.ts:ensureAdvisor, advisorOn, advisorSettings",
+    "advisor": "src/advisor.ts:ensureAdvisor, maxSessions, advisorOn, advisorSettings",
     "coordinator, records, profile binding, task lifecycle": "docs/design-m1.md",
-    "docs task constraints": "src/core/docs.ts:DOCS_CHARTER"
+    "docs task constraints": "src/core/docs.ts:DOCS_CHARTER ([behavior-change])"
   },
   "checks": {
     "template coverage": "passed: pair, docs, solo, parsed from pinned source",
@@ -14,9 +14,9 @@
     "SVG XML": "passed",
     "render": "CairoSVG PNG visually inspected",
     "regeneration": "identical SHA256 after regeneration",
-    "review": "delivered to user for visual review; not submitted or published"
+    "review": "delivered to user in PR for review"
   },
-  "sha256": "02e2cea1ac65a2b22bf2d9f868caf246f3b81320af90593cd3ccb8abff129272",
+  "sha256": "06f2b6667c1d1cc467e6082f0e5fd887cc82a5d3f60c2145722040d6a3e59cdd",
   "regenerate": "python3 illustrations/managed-client.py /path/to/callboard",
   "freshness": "Single-use snapshot; no CI freshness enforcement."
 }

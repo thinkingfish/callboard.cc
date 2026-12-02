@@ -45,7 +45,7 @@ Connecting the repository, enabling preview builds, configuring the custom domai
 - Front matter supplies `title`, `description`, and `order`. Set `feed: true` and a `date` to include a piece in `/feed.xml`. `order` determines footer navigation and llms reading order.
 - `/index.md` (and `/<page>.md` for additional pages) contains the source bytes, including front matter. Every content page links its Markdown and declares a `text/markdown` alternate. Cloudflare response types are configured in `public/_headers`.
 - `/llms.txt` lists the pages in reading order; `/llms-full.txt` concatenates those same sources. RSS and the sitemap are generated at build time.
-- The original SVG is served from `public/managed-client.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `5b1c250`, using illustrative tasks and built-in default harness assignments.
+- The SVG diagram is served from `public/managed-client.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `0bdf4ce`, using illustrative tasks and built-in default harness assignments.
 - `drafts/first-piece/` preserves the earlier essay and its figures. These drafts are not published; the diagram-led site supersedes that version.
 
 The error page uses the same layout but has no Markdown alternate or feed entry. Future Markdown pages are picked up automatically; the sitemap includes HTML pages only.

@@ -4,5 +4,5 @@ export const site = {
   url: 'https://callboard.cc',
   repository: 'https://github.com/thinkingfish/callboard',
   source: 'https://github.com/thinkingfish/callboard.cc',
-  revision: '5b1c250e4d3b158849ddb8e70e9665d399415d03',
+  revision: '0bdf4cee213e22ae38ec950edb94fc34de4f2407',
 };
