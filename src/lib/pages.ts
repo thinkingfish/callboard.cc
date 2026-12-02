@@ -1,22 +1,44 @@
-interface MarkdownPage {
-  frontmatter: {
-    title: string;
-    description: string;
-    order: number;
-    date?: string | Date;
-    feed?: boolean;
-  };
+interface PageFrontmatter {
+  title: string;
+  description: string;
+  order: number;
+  date?: string | Date;
+  feed?: boolean;
 }
 
-const modules = import.meta.glob<MarkdownPage>('../pages/**/*.md');
-const sources = import.meta.glob<string>('../pages/**/*.md', { query: '?raw', import: 'default', eager: true });
+interface MarkdownModule {
+  frontmatter: PageFrontmatter;
+}
+
+const pageModules = import.meta.glob<MarkdownModule>('../pages/**/*.md');
+const pageSources = import.meta.glob<string>('../pages/**/*.md', { query: '?raw', import: 'default', eager: true });
+const companionModules = import.meta.glob<MarkdownModule>('../markdown/**/*.md');
+const companionSources = import.meta.glob<string>('../markdown/**/*.md', { query: '?raw', import: 'default', eager: true });
+
+export function stripFrontmatter(source: string): string {
+  return source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '');
+}
 
 export async function getPages() {
-  const pages = await Promise.all(Object.entries(modules).map(async ([path, load]) => {
-    const { frontmatter } = await load();
+  const entries = new Map<string, { load: () => Promise<MarkdownModule>; raw: string }>();
+
+  for (const [path, load] of Object.entries(pageModules)) {
     const slug = path.replace('../pages/', '').replace(/\.md$/, '');
-    const url = slug === 'index' ? '/' : `/${slug}/`;
-    return { ...frontmatter, slug, url, markdown: `/${slug}.md`, raw: sources[path] };
-  }));
+    entries.set(slug, { load, raw: stripFrontmatter(pageSources[path]) });
+  }
+
+  for (const [path, load] of Object.entries(companionModules)) {
+    const slug = path.replace('../markdown/', '').replace(/\.md$/, '');
+    entries.set(slug, { load, raw: stripFrontmatter(companionSources[path]) });
+  }
+
+  const pages = await Promise.all(
+    [...entries.entries()].map(async ([slug, { load, raw }]) => {
+      const { frontmatter } = await load();
+      const url = slug === 'index' ? '/' : `/${slug}/`;
+      return { ...frontmatter, slug, url, markdown: `/${slug}.md`, raw };
+    }),
+  );
+
   return pages.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 }

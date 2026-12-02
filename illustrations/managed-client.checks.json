@@ -16,7 +16,7 @@
     "regeneration": "identical SHA256 after regeneration",
     "review": "delivered to user in PR for review"
   },
-  "sha256": "06f2b6667c1d1cc467e6082f0e5fd887cc82a5d3f60c2145722040d6a3e59cdd",
+  "sha256": "f0faed5e59b07d0d081dec29addd53acfbbeafc81a6d33a3b54e162d62136744",
   "regenerate": "python3 illustrations/managed-client.py /path/to/callboard",
   "freshness": "Single-use snapshot; no CI freshness enforcement."
 }

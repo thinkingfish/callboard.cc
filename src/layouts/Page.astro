@@ -15,8 +15,8 @@ const markdown = kind === 'error' ? undefined : `/${slug}.md`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#171916" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151714" media="(prefers-color-scheme: dark)" />
     {kind === 'error' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(pathname, site.url)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Callboard" href="/feed.xml" />
