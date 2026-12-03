@@ -13,13 +13,13 @@ pnpm dev
 
 ## Build and preview
 
-A preview can run in another terminal or keep serving in the background after the prompt returns. Before starting another preview, check from the checkout root (the directory containing `package.json`).
+A preview can run in another terminal or keep serving in the background after the prompt returns. Before starting another preview, check from the checkout root (the directory containing `package.json`). If you are in `src/`, run `cd ..` first.
 
 ```sh
 pnpm exec astro preview status
 ```
 
-The commands below build and serve `dist/` at the checkout root. From `src/`, they fail because pnpm finds no `package.json` there. The status check runs from `src/` and reports `No preview server is running.` even when the root preview is running, so run `cd ..` first. From the root, the check finds the preview started by those commands, even from a new terminal. Previews in other checkouts and servers started with `pnpm dev` are outside its scope.
+`pnpm build` and `pnpm preview` build and serve `dist/` at the checkout root. Both fail from `src/` because pnpm finds no `package.json` there. A status check from `src/` reports `No preview server is running.` even when the root preview is serving. From the root in any terminal, you can find the preview started with `pnpm preview`. Previews in other checkouts and servers started with `pnpm dev` are outside its scope.
 
 If a preview is running, the check reports its URL, PID, and uptime.
 
@@ -54,7 +54,7 @@ If `message` equals `No preview server is running.`, build the site and start th
 pnpm build && pnpm preview --background
 ```
 
-A background start requires a build in `dist/` and returns once the preview is serving. Run the JSON status check again to read its URL.
+A background start requires a build in `dist/`. If startup fails, `pnpm preview --background` exits with a nonzero status. On success, it returns once the preview is serving. Run the JSON status check again to read its URL.
 
 ## Cloudflare
 
