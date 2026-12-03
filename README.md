@@ -42,7 +42,7 @@ Connecting the repository, enabling preview builds, configuring the custom domai
 
 ### Add a Markdown article
 
-The build discovers articles under `src/pages/`. The path relative to `src/pages/` sets both addresses, including any subfolders. For instance, `notes/release.md` publishes at `/notes/release/` and `/notes/release.md`. Create `src/pages/guide.md` to publish `/guide/` and `/guide.md` from one file.
+The build discovers articles under `src/pages/`. The path relative to `src/pages/` sets both addresses, including any subfolders. For instance, `notes/release.md` publishes at `/notes/release/` and `/notes/release.md`. The example below uses `src/pages/guide.md` to publish `/guide/` and `/guide.md`. Choose a filename that describes your own article.
 
 ```markdown
 ---
@@ -64,8 +64,8 @@ Start the body with a `#` heading for readers. The front matter above it control
 | `layout` | Select the shared HTML layout to get the site header, footer, and Markdown link. The path is relative to the article file. From `src/pages/notes/`, use `../../layouts/Page.astro`. Omitting `layout` fails the build with `Missing Markdown alternate`. |
 | `title` | Name the article for the browser tab, footer link, and `/llms.txt`. |
 | `description` | Summarize the article for the HTML meta description, `/llms.txt`, and any RSS entry. |
-| `order` | Use a nonnegative integer. The footer, `/llms.txt`, and `/llms-full.txt` list lower numbers first, with ties sorted by path. The homepage uses `1`. To choose a position, check the `order` in the front matter of other articles under `src/pages/`. Omitting `order` fails the build with `Reading order required`. |
-| `feed`, `date` | To include the article in RSS, add `feed: true` and a publication date such as `date: 2026-12-03`. |
+| `order` | Use a nonnegative integer. The footer, `/llms.txt`, and `/llms-full.txt` list lower numbers first, with ties sorted by path. The homepage sets `order: 1` in `src/markdown/index.md`. To choose a position, compare that value with the orders in any Markdown articles under `src/pages/`. Omitting `order` fails the build with `Reading order required`. |
+| `feed`, `date` | To include the article in RSS, add both `feed: true` and a publication date such as `date: 2026-12-03`. If either is missing, the build skips the article when generating RSS and continues. |
 
 Run `pnpm build`, then `pnpm preview`. Open `/guide/` at the address the preview command prints. Check that the article has the site header and footer. In the footer, follow **This page as Markdown** to `/guide.md`. The copy contains only the body, starting with `# Reading guide`. If the preview prints `Stop: astro preview stop`, it is running in the background. When finished, run that command through pnpm as `pnpm exec astro preview stop`. For a foreground preview, press Ctrl+C.
 
