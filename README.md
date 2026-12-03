@@ -19,17 +19,17 @@ A preview can run in another terminal or keep serving in the background after th
 pnpm exec astro preview status
 ```
 
-Astro checks the current directory for a preview server. Running the check from `src/` misses the preview started at the root. Other checkouts and `pnpm dev` servers have separate status records.
+The check finds only an Astro preview started from the directory where you run it. From `src/`, it misses a preview started at the root. Previews in other checkouts and servers started with `pnpm dev` are outside its scope.
+
+A running background preview reports a line like this one.
 
 ```text
 Preview server running at <URL> (pid <PID>, uptime <seconds>s, background)
 ```
 
-Open the URL after `running at` to reuse the preview. A foreground preview omits `background`. If the site looks stale, run `pnpm build` and reload the same URL. To stop the preview, run `pnpm exec astro preview stop` from the checkout root.
+Open the URL after `running at` to reuse the preview. A foreground preview omits `background`. After editing the site, run `pnpm build` from the checkout root while the preview is running, then reload the same URL. To stop either preview, run `pnpm exec astro preview stop` from the checkout root in any terminal.
 
-For scripts, both running and idle checks exit with status 0. Use `pnpm exec astro preview status --json` and read the `message` field. When Astro detects an agent, it prints JSON automatically and `pnpm preview` returns with the server in the background. A second start in that environment reports the existing URL. To request background mode explicitly, use `pnpm preview --background`.
-
-If Astro reports `No preview server is running.`, use the following commands to build and start a preview.
+If Astro reports `No preview server is running.`, build and start a preview with the commands below. If a preview is already running in this checkout, `pnpm preview` reports its URL and leaves it running.
 
 ```sh
 pnpm build
@@ -37,6 +37,16 @@ pnpm preview
 ```
 
 The build writes `dist/` and then checks internal links, fragment targets, local assets, raw Markdown copies, the llms files, RSS, sitemap, and the 404 page. Run the checks separately with `pnpm check:dist`.
+
+### From a script or agent
+
+Use explicit flags to get predictable output and background behavior regardless of whether Astro detects an agent.
+
+```sh
+pnpm exec astro preview status --json
+```
+
+A nonzero exit means the check failed. Both running and idle results exit with status 0. The JSON `message` field contains the same status text shown above. If it says `No preview server is running.` and the site is built, run `pnpm preview --background` to start the preview and return once it is serving.
 
 ## Cloudflare
 
