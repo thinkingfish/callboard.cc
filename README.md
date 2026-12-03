@@ -19,7 +19,7 @@ A preview can run in another terminal or keep serving in the background after th
 pnpm exec astro preview status
 ```
 
-The check finds only an Astro preview started from the directory where you run it. From `src/`, it misses a preview started at the root. Previews in other checkouts and servers started with `pnpm dev` are outside its scope.
+The commands below build and serve `dist/` at the checkout root. Starting the preview from `src/` fails because the build is at the root. If your shell is in `src/`, run `cd ..` before checking. The root check finds the preview started by those commands, even from a new terminal. Previews in other checkouts and servers started with `pnpm dev` are outside its scope.
 
 If a preview is running, the check reports its URL, PID, and uptime.
 
