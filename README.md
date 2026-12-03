@@ -40,7 +40,9 @@ Connecting the repository, enabling preview builds, configuring the custom domai
 
 ## Content and layout
 
-Create `src/pages/guide.md` with the following contents. The build discovers the file automatically. The `layout` field selects the shared HTML layout.
+### Add a Markdown article
+
+The build discovers articles under `src/pages/`. The filename sets the HTML and Markdown addresses. For example, create `src/pages/guide.md` to publish `/guide/` and `/guide.md` from one file.
 
 ```markdown
 ---
@@ -55,12 +57,24 @@ order: 2
 Use the page links in the footer to choose your next article.
 ```
 
-Use a nonnegative integer for `order`. Lower numbers come first in the footer and in `/llms.txt`. To include the article in RSS, add `feed: true` and a publication `date` to the front matter.
+Start the body with a `#` heading for readers. The front matter above it controls how the article appears elsewhere.
 
-Run `pnpm build`, then `pnpm preview`. Open `/guide/` at the preview address and check that the article appears with the site header and footer. Follow **This page as Markdown** in the footer to `/guide.md`. It should start with `# Reading guide` and contain only the Markdown body.
+| Field | How to use it |
+| --- | --- |
+| `layout` | Select the shared HTML layout to get the site header, footer, and Markdown link. The path is relative to the article file. From `src/pages/notes/`, use `../../layouts/Page.astro`. Omitting `layout` fails the build with `Missing Markdown alternate`. |
+| `title` | Name the article for the browser tab, footer link, and `/llms.txt`. |
+| `description` | Summarize the article for the HTML meta description, `/llms.txt`, and any RSS entry. |
+| `order` | Use a nonnegative integer. The footer, `/llms.txt`, and `/llms-full.txt` list lower numbers first, with ties sorted by path. The homepage uses `1`. Omitting `order` fails the build with `Reading order required`. |
+| `feed`, `date` | To include the article in RSS, add `feed: true` and a publication date such as `date: 2026-12-03`. |
 
-- `src/pages/index.astro` selects the shared layout for the homepage. Its Markdown companion at `src/markdown/index.md` supplies the text export at `/index.md`.
-- Every content page uses `src/layouts/Page.astro`. Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-client.svg`), with no external fonts, trackers, embeds, or client-side JavaScript.
+Run `pnpm build`, then `pnpm preview`. Open `/guide/` at the address the preview command prints. Check that the article has the site header and footer. In the footer, follow **This page as Markdown** to `/guide.md`. The copy contains only the body, starting with `# Reading guide`. If the preview prints a stop command, run `pnpm exec astro preview stop` when finished. For a foreground preview, press Ctrl+C.
+
+If the build reports `HTML layout markup found in Markdown export`, check the body for opening `<div>`, `<section>`, `<article>`, or `<span>` tags, including inside code blocks. The build also checks the rendered HTML for scripts, broken internal links, and missing link targets in headings.
+
+### How the pages fit together
+
+- `src/pages/index.astro` imports the shared layout to render the homepage. Update its Markdown companion, `src/markdown/index.md`, by hand when the homepage text changes. Its body supplies `/index.md`, and its front matter supplies the homepage’s footer entry, reading order, and RSS entry. For a Markdown article, the article itself supplies both versions.
+- Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-client.svg`), with no external fonts, trackers, embeds, or client-side JavaScript.
 - `/index.md` (and `/<page>.md` for additional pages) serves clean Markdown without front matter or layout HTML. Every content page links its Markdown and declares a `text/markdown` alternate. Cloudflare response types are configured in `public/_headers`.
 - `/llms.txt` lists the pages in reading order; `/llms-full.txt` concatenates those clean Markdown exports. RSS and the sitemap are generated at build time.
 - The SVG diagram is served from `public/managed-client.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `0bdf4ce`, using illustrative tasks and built-in default harness assignments.
