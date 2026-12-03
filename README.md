@@ -13,6 +13,14 @@ pnpm dev
 
 ## Build and preview
 
+A background preview can keep serving after the shell prompt returns. When you return to a checkout, check from its root before starting another preview.
+
+```sh
+pnpm exec astro preview status
+```
+
+If Astro reports `Preview server running at`, open the reported URL in your browser to reuse the preview. The message includes the PID and uptime, plus `background` for a background preview. Agents may see the status text in a JSON `message` field. If Astro reports `No preview server is running.`, build and start a preview with the commands below.
+
 ```sh
 pnpm build
 pnpm preview
