@@ -42,7 +42,7 @@
 <text class="t-muted" x="1130" y="625" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#475569" text-anchor="start">submit · review · done · ask</text>
 <rect class="box-workspace" x="50" y="660" width="1500" height="855" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
 <text class="t-ink" x="75" y="702" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#172033" text-anchor="start">EXAMPLE WORKSPACE  /  Open-source maintenance</text>
-<text class="t-muted" x="75" y="735" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#475569" text-anchor="start">One body of work groups repositories, initiatives, agent profiles, preferences, and advisor memory.</text>
+<text class="t-muted" x="75" y="735" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#475569" text-anchor="start">A workspace keeps the repositories, initiatives, agent profiles, preferences, and advisor memory for one body of work together.</text>
 <rect class="box-blue" x="75" y="760" width="1450" height="112" rx="14" fill="#B3CDE3" stroke="#94a3b8" stroke-width="1.5"/>
 <text class="t-ink" x="98" y="794" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#172033" text-anchor="start">Standing service: workspace advisor</text>
 <text class="t-ink" x="98" y="825" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172033" text-anchor="start">Callboard sends converged pair/docs changes here → a briefing before the PR body; also answers console questions.</text>

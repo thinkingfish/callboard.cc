@@ -17,7 +17,7 @@ Runs locally with SQLite and Git review notes · Milestone 1.
 
 ## One workspace, fully coordinated
 
-In Callboard, a **workspace** groups the repositories and initiatives for one body of work with the agent profiles, preferences, and advisor memory they use. You could keep personal projects in one workspace and open-source work in another. ([SVG diagram](https://callboard.cc/managed-workspace.svg))
+In Callboard, a **workspace** keeps one body of work apart from another. For example, personal projects and open-source work can have separate accounts. Each workspace holds its repositories and initiatives (goals and their tasks). You choose which Claude Code and Codex profiles its sessions use. Each profile is a configuration directory for an account. A workspace also has its own settings, such as automatic handoff delivery, and its advisors share what they learn there. Callboard sends each session briefings and handoffs containing only its workspace’s data. ([SVG diagram](https://callboard.cc/managed-workspace.svg))
 
 ### Direction & judgment
 
@@ -41,7 +41,7 @@ Tasks here use the Claude Code and Codex profiles you chose for open-source work
 
 #### Standing service: Workspace advisor
 
-Advisors in this pool share the workspace’s memory and answer questions in its console. With briefings enabled, an advisor reads the change after the reviewer signs off and briefs you before the author drafts the pull request. *(Uses this workspace’s bound profiles · advises; doesn’t approve for you.)*
+This workspace’s advisors share its memory and answer questions in its console. By default, after the reviewer signs off, an advisor reads the change and briefs you before the author drafts the pull request. *(Uses this workspace’s bound profiles · advises; doesn’t approve for you.)*
 
 #### Example initiative: Ship a dependable service
 
@@ -71,13 +71,15 @@ New initiatives deliver handoffs automatically by default. Choose shadow mode to
 1. **Bind profiles and start a task**
    ```sh
    callboard workspace set demo --claude ~/.claude --codex ~/.codex
-   callboard plan demo.1 && callboard start demo.1
+   callboard initiative add retry --workspace demo --name "Retry policy" --repo .
+   callboard task add retry --branch retry/policy --title "Implement a retry policy"
+   callboard plan retry.1 && callboard start retry.1
    ```
-   For an existing pair task in the demo workspace, Callboard launches the author and reviewer in separate `tmux` sessions and worktrees under the workspace’s bound profiles.
+   Run these commands from the repository you want to work on. The demo workspace holds the retry initiative. Its first task is retry.1. Starting the pair task launches its author and reviewer in separate `tmux` sessions and worktrees under the workspace’s bound profiles.
 
 2. **Exchange work with explicit signals**
    ```sh
-   callboard submit --task demo.1 --revision HEAD
+   callboard submit --task retry.1 --revision HEAD
    git review-note --verdict findings|converged ...
    ```
    Callboard routes findings and revisions only when the recipient session is idle and unheld.
@@ -87,11 +89,11 @@ New initiatives deliver handoffs automatically by default. Choose shadow mode to
    callboard attention --workspace demo
    callboard console --workspace demo
    ```
-   With briefings enabled, a workspace advisor briefs you when the review converges. Open questions, holds, and briefings surface in the CLI and local web console.
+   When the review converges, a workspace advisor briefs you unless you turned briefings off globally, for this workspace, or for this initiative. Open questions, holds, and briefings surface in the CLI and local web console.
 
 4. **Approve the outbound gate**
    ```sh
-   callboard ask --task demo.1 --kind pr-body ...
+   callboard ask --task retry.1 --kind pr-body ...
    ```
    The author drafts the pull request description. When you approve it, Callboard pushes the branch and opens the pull request.
 
@@ -99,7 +101,7 @@ New initiatives deliver handoffs automatically by default. Choose shadow mode to
 
 - **Signals, not guesses.** Agents submit work, sign review rounds with explicit verdicts, report completion, or ask a question. Callboard doesn’t interpret chat as approval.
 - **Idle doesn’t mean available.** Sessions live in interactive `tmux` panes you can attach to anytime. Typing into a session holds automatic delivery until released; a pending handoff waits and doesn’t disappear.
-- **Scope is explicit.** Callboard limits which commands a task session can run and which task it can signal. For filesystem isolation on Linux, enable the workspace’s lane. Each session then runs in a bubblewrap mount namespace. Lanes are off by default and share the host network.
+- **Scope is explicit.** Callboard checks its own commands to catch mistakes. It refuses developer-only commands from a task session and checks that the session signals its own task. For filesystem isolation on Linux, turn on the workspace’s lane (`lanes.enabled`). Each session then runs in a bubblewrap mount namespace that excludes repositories, worktrees, and profiles belonging only to other workspaces. Lanes are off by default and share the host network.
 
 ## Built in the open.
 

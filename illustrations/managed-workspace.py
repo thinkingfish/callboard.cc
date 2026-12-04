@@ -79,7 +79,7 @@ arrow(570,590,570,654);text(590,625,'briefings + handoff prompts',17,color='mute
 arrow(1110,654,1110,590);text(1130,625,'submit · review · done · ask',17,color='muted',width=410)
 box(50,660,1500,855,'white',stroke='#64748b',cls='box-workspace')
 text(75,702,'EXAMPLE WORKSPACE  /  Open-source maintenance',23,True)
-text(75,735,'One body of work groups repositories, initiatives, agent profiles, preferences, and advisor memory.',18,color='muted',width=1450)
+text(75,735,'A workspace keeps the repositories, initiatives, agent profiles, preferences, and advisor memory for one body of work together.',18,color='muted',width=1450)
 box(75,760,1450,112,'blue')
 text(98,794,'Standing service: workspace advisor',22,True)
 text(98,825,'Callboard sends converged pair/docs changes here → a briefing before the PR body; also answers console questions.',18,width=1380)

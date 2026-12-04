@@ -18,7 +18,7 @@
     "render": "CairoSVG PNG visually inspected",
     "regeneration": "identical SHA256 after regeneration"
   },
-  "sha256": "3f11fb7600f4f1b243b2dad1bc02fd0804e6576bb4f0ad6d5b6988f453394fcb",
+  "sha256": "e8af6bf8a491a9d2850a3e9d902e58054c5543f2378cdd80f7c123bbc49e99d2",
   "regenerate": "python3 illustrations/managed-workspace.py /path/to/callboard",
   "freshness": "Single-use snapshot; no CI freshness enforcement."
 }
