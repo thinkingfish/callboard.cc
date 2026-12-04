@@ -1,6 +1,6 @@
 # callboard.cc
 
-A static Astro site introducing [Callboard](https://github.com/thinkingfish/callboard) through a diagram of one coordinated client.
+A static Astro site introducing [Callboard](https://github.com/thinkingfish/callboard) through a diagram of one coordinated workspace.
 
 ## Local development
 
@@ -41,11 +41,11 @@ Connecting the repository, enabling preview builds, configuring the custom domai
 ## Content and layout
 
 - `src/pages/index.astro` renders the diagram-led homepage, with its clean Markdown companion at `src/markdown/index.md`. Additional prose pages can be added directly under `src/pages/**/*.md`.
-- Every content page uses `src/layouts/Page.astro`. Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-client.svg`), with no external fonts, trackers, embeds, or client-side JavaScript.
+- Every content page uses `src/layouts/Page.astro`. Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-workspace.svg`), with no external fonts, trackers, embeds, or client-side JavaScript.
 - Front matter supplies `title`, `description`, and `order`. Set `feed: true` and a `date` to include a piece in `/feed.xml`. `order` determines footer navigation and llms reading order.
 - `/index.md` (and `/<page>.md` for additional pages) serves clean Markdown without front matter or layout HTML. Every content page links its Markdown and declares a `text/markdown` alternate. Cloudflare response types are configured in `public/_headers`.
 - `/llms.txt` lists the pages in reading order; `/llms-full.txt` concatenates those clean Markdown exports. RSS and the sitemap are generated at build time.
-- The SVG diagram is served from `public/managed-client.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `0bdf4ce`, using illustrative tasks and built-in default harness assignments.
+- The SVG diagram is served from `public/managed-workspace.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `7844e89`, using illustrative tasks and built-in default harness assignments.
 - `drafts/first-piece/` preserves the earlier essay and its figures. These drafts are not published; the diagram-led site supersedes that version.
 
 The error page uses the same layout but has no Markdown alternate or feed entry. Future Markdown pages are picked up automatically; the sitemap includes HTML pages only.

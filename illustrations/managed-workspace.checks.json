@@ -1,0 +1,24 @@
+{
+  "baseline": "callboard@7844e898c98b44a6aa89abf0e03b7773ed90d2ec",
+  "scope": "Example workspace with one task per built-in template.",
+  "provenance": {
+    "templates and role defaults": "src/launch.ts:71",
+    "developer and lead authority": "src/delegate.ts:39",
+    "advisor": "src/advisor.ts:10, src/advisor.ts:284",
+    "coordinator, records, profile binding, task lifecycle": "docs/design-m1.md",
+    "docs task constraints": "src/core/docs.ts:DOCS_CHARTER ([behavior-change])",
+    "workspace and profile bindings": "docs/design-m1.md:421, docs/design-m1.md:458",
+    "optional Linux lanes and shared network": "docs/design-m1.md:1075, docs/design-m1.md:1145",
+    "delivery and publication": "docs/design-m1.md:272, docs/design-m1.md:4067"
+  },
+  "checks": {
+    "template coverage": "passed: pair, docs, solo, parsed from pinned source",
+    "font widths and canvas bounds": "passed: Pillow DejaVu Sans metrics",
+    "SVG XML": "passed",
+    "render": "CairoSVG PNG visually inspected",
+    "regeneration": "identical SHA256 after regeneration"
+  },
+  "sha256": "3f11fb7600f4f1b243b2dad1bc02fd0804e6576bb4f0ad6d5b6988f453394fcb",
+  "regenerate": "python3 illustrations/managed-workspace.py /path/to/callboard",
+  "freshness": "Single-use snapshot; no CI freshness enforcement."
+}

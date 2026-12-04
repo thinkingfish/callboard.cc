@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 import { site } from '../lib/site';
 
 const frontmatter = {
-  title: 'One client, fully coordinated',
+  title: 'One workspace, fully coordinated',
   description:
     'Callboard is a local CLI and web console that coordinates Claude Code and Codex sessions in tmux across git worktrees — carrying review handoffs and keeping decisions with the developer.',
   kind: 'home',
@@ -17,7 +17,7 @@ const frontmatter = {
       Callboard is a local CLI and web console that coordinates interactive Claude Code and Codex sessions in <code>tmux</code> across git worktrees. It carries work between authors and reviewers, tracks what’s waiting, and brings decisions back to you.
     </p>
     <p class="intro-meta">
-      Runs locally with SQLite and Git review notes · delivery starts off (shadow mode) until you opt in · Milestone 1
+      Runs locally with SQLite and Git review notes · Milestone 1
     </p>
     <p class="intro-links">
       <a href={site.repository}>Explore the repository</a>
@@ -30,19 +30,19 @@ const frontmatter = {
 
   <section id="how-it-works" aria-labelledby="diagram-title">
     <div class="section-heading">
-      <h2 id="diagram-title">One client, fully coordinated</h2>
-      <a class="small-link" href="/managed-client.svg">Open the SVG diagram</a>
+      <h2 id="diagram-title">One workspace, fully coordinated</h2>
+      <a class="small-link" href="/managed-workspace.svg">Open the SVG diagram</a>
     </div>
     <p class="section-intro">
-      In Callboard, a <strong>client</strong> is a customer or your own company — one account context with its own bound Claude Code and Codex profiles. Here is an example setup, from direction and judgment to the agents doing the work.
+      In Callboard, a <strong>workspace</strong> groups the repositories and initiatives for one body of work with the agent profiles, preferences, and advisor memory they use. You could keep personal projects in one workspace and open-source work in another.
     </p>
 
-    <div class="architecture" role="group" aria-label="One client coordinated by Callboard">
+    <div class="architecture" role="group" aria-label="One workspace coordinated by Callboard">
       <h3 class="section-label">Direction &amp; judgment</h3>
       <div class="decision-row">
         <article class="person-node">
           <h4>You, the developer</h4>
-          <p>Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approving each pull request’s description before the author pushes and opens it.</p>
+          <p>Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approving each pull request’s description before Callboard pushes the branch and opens the pull request.</p>
           <span class="node-foot">Final decisions stay here</span>
         </article>
         <article class="person-node">
@@ -78,24 +78,24 @@ const frontmatter = {
       </div>
 
       <div class="connector task-connector">
-        <span><span class="sr-only">Between Callboard and the client scope: </span>prompts go out · explicit signals come back (submit, review, done, ask)</span>
+        <span><span class="sr-only">Between Callboard and the workspace scope: </span>prompts go out · explicit signals come back (submit, review, done, ask)</span>
       </div>
 
-      <div class="client-scope">
-        <div class="client-heading">
+      <div class="workspace-scope">
+        <div class="workspace-heading">
           <div>
-            <h3><span class="eyebrow block-label">Example client</span><span class="sr-only">: </span>One bound account context</h3>
+            <h3><span class="eyebrow block-label">Example workspace</span><span class="sr-only">: </span>Open-source maintenance</h3>
           </div>
         </div>
-        <p class="client-description">A customer or your own company, with its own bound Claude Code and Codex profiles and no fallback to another client.</p>
+        <p class="workspace-description">Tasks here use the Claude Code and Codex profiles you chose for open-source work. If a required profile is missing, Callboard blocks that role’s launch.</p>
 
         <article class="advisor-service">
           <div class="advisor-head">
-            <h4><span class="eyebrow block-label">Standing service</span><span class="sr-only">: </span>Client advisor</h4>
+            <h4><span class="eyebrow block-label">Standing service</span><span class="sr-only">: </span>Workspace advisor</h4>
           </div>
           <div class="advisor-copy">
-            <p>A per-client advisor pool with shared client memory. When a pair or docs review converges (the reviewer signs off with no open findings), an advisor reads the change and briefs you before the author drafts the pull request; it also answers questions about what you read in the console.</p>
-            <span class="node-foot">Uses this client’s bound profiles · advises; doesn’t approve for you</span>
+            <p>Advisors in this pool share the workspace’s memory and answer questions in its console. With briefings enabled, an advisor reads the change after the reviewer signs off and briefs you before the author drafts the pull request.</p>
+            <span class="node-foot">Uses this workspace’s bound profiles · advises; doesn’t approve for you</span>
           </div>
         </article>
 
@@ -104,7 +104,7 @@ const frontmatter = {
             <div>
               <h4><span class="eyebrow block-label">Example initiative</span><span class="sr-only">: </span>Ship a dependable service</h4>
             </div>
-            <span class="scope-note">One initiative (a goal and its tasks) · automatic delivery enabled (off by default)</span>
+            <span class="scope-note">One initiative (a goal and its tasks) · automatic delivery enabled</span>
           </div>
 
           <div class="task-grid">
@@ -169,23 +169,23 @@ const frontmatter = {
             </article>
           </div>
 
-          <p class="client-footer">Every task has its own branch, with separate conversations and worktrees for each role — independent context and cross-harness review keep an agent from grading its own work.</p>
+          <p class="workspace-footer">Every task has its own branch, with separate conversations and worktrees for each role — independent context and cross-harness review keep an agent from grading its own work.</p>
         </div>
       </div>
 
-      <p class="diagram-caption">All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing per-client service, not a fourth template.</p>
+      <p class="diagram-caption">All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing per-workspace service, not a fourth template.</p>
     </div>
   </section>
 
   <section class="walkthrough" aria-labelledby="walkthrough-title">
     <h2 id="walkthrough-title">A handoff in practice</h2>
-    <p class="section-intro">Every initiative starts in shadow mode: Callboard predicts whose turn is next and shows relays without typing into anything until you opt in.</p>
+    <p class="section-intro">New initiatives deliver handoffs automatically by default. Choose shadow mode to see the next handoff and paste it yourself.</p>
     <ol class="steps-grid">
       <li>
-        <h3>Plan and start in shadow mode</h3>
-        <pre><code>callboard plan demo.1 &amp;&amp; callboard start demo.1
-callboard delivery on demo   # opt in when ready</code></pre>
-        <p>Launches the author and reviewer in separate <code>tmux</code> sessions and worktrees under the client’s bound profiles.</p>
+        <h3>Bind profiles and start a task</h3>
+        <pre><code>callboard workspace set demo --claude ~/.claude --codex ~/.codex
+callboard plan demo.1 &amp;&amp; callboard start demo.1</code></pre>
+        <p>For an existing pair task in the demo workspace, Callboard launches the author and reviewer in separate <code>tmux</code> sessions and worktrees under the workspace’s bound profiles.</p>
       </li>
       <li>
         <h3>Exchange work with explicit signals</h3>
@@ -195,14 +195,14 @@ git review-note --verdict findings|converged ...</code></pre>
       </li>
       <li>
         <h3>Read the briefing in your queue</h3>
-        <pre><code>callboard attention
-callboard console</code></pre>
-        <p>Once a review converges, a client advisor briefs you. Open questions, holds, and briefings surface in the CLI and local web console.</p>
+        <pre><code>callboard attention --workspace demo
+callboard console --workspace demo</code></pre>
+        <p>With briefings enabled, a workspace advisor briefs you when the review converges. Open questions, holds, and briefings surface in the CLI and local web console.</p>
       </li>
       <li>
         <h3>Approve the outbound gate</h3>
         <pre><code>callboard ask --task demo.1 --kind pr-body ...</code></pre>
-        <p>The author drafts the pull request description and waits. Your approval authorizes pushing and opening the PR.</p>
+        <p>The author drafts the pull request description. When you approve it, Callboard pushes the branch and opens the pull request.</p>
       </li>
     </ol>
   </section>
@@ -220,7 +220,7 @@ callboard console</code></pre>
       </div>
       <div>
         <dt>Scope is explicit.</dt>
-        <dd>Bound client profiles and Callboard CLI lane checks keep routine work in its lane — a launched session cannot run developer commands or signal another task. These checks are not operating-system isolation.</dd>
+        <dd>Callboard limits which commands a task session can run and which task it can signal. For filesystem isolation on Linux, enable the workspace’s lane. Each session then runs in a bubblewrap mount namespace. Lanes are off by default and share the host network.</dd>
       </div>
     </dl>
   </section>

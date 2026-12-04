@@ -1,5 +1,5 @@
 ---
-title: One client, fully coordinated
+title: One workspace, fully coordinated
 description: Callboard is a local CLI and web console that coordinates Claude Code and Codex sessions in tmux across git worktrees — carrying review handoffs and keeping decisions with the developer.
 order: 1
 date: 2026-12-01
@@ -9,19 +9,19 @@ feed: true
 
 Callboard is a local CLI and web console that coordinates interactive Claude Code and Codex sessions in `tmux` across git worktrees. It carries work between authors and reviewers, tracks what’s waiting, and brings decisions back to you.
 
-Runs locally with SQLite and Git review notes · delivery starts off (shadow mode) until you opt in · Milestone 1.
+Runs locally with SQLite and Git review notes · Milestone 1.
 
 - [Explore the repository](https://github.com/thinkingfish/callboard)
 - [Try the M1 demo](https://github.com/thinkingfish/callboard/blob/main/docs/demo-m1.md)
 - [Read the design](https://github.com/thinkingfish/callboard/blob/main/docs/design-m1.md)
 
-## One client, fully coordinated
+## One workspace, fully coordinated
 
-In Callboard, a **client** is a customer or your own company — one account context with its own bound Claude Code and Codex profiles. Here is an example setup, from direction and judgment to the agents doing the work. ([SVG diagram](https://callboard.cc/managed-client.svg))
+In Callboard, a **workspace** groups the repositories and initiatives for one body of work with the agent profiles, preferences, and advisor memory they use. You could keep personal projects in one workspace and open-source work in another. ([SVG diagram](https://callboard.cc/managed-workspace.svg))
 
 ### Direction & judgment
 
-- **You, the developer** — Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approving each pull request’s description before the author pushes and opens it. *(Final decisions stay here.)*
+- **You, the developer** — Choose goals, roles, and accounts. Delegate what you want handled. Answer the questions that need your judgment, including approving each pull request’s description before Callboard pushes the branch and opens the pull request. *(Final decisions stay here.)*
 - **Lead agent** — Plan and check work across tasks. Start ready work and handle follow-up within the authority you delegate. *(Acts within a scoped delegation · cannot answer as you.)*
 
 *Two-way between direction and Callboard: questions, decisions & delegations.*
@@ -33,19 +33,19 @@ Launch the right sessions in `tmux`. Route the next handoff, and hold it when yo
 - **State in SQLite:** Assignments, handoffs, questions, events.
 - **Review records in Git metadata:** Attributed rounds for pair and docs tasks.
 
-*Between Callboard and the client scope: prompts go out · explicit signals come back (`submit`, `review`, `done`, `ask`).*
+*Between Callboard and the workspace scope: prompts go out · explicit signals come back (`submit`, `review`, `done`, `ask`).*
 
-### Example client: One bound account context
+### Example workspace: Open-source maintenance
 
-A customer or your own company, with its own bound Claude Code and Codex profiles and no fallback to another client.
+Tasks here use the Claude Code and Codex profiles you chose for open-source work. If a required profile is missing, Callboard blocks that role’s launch.
 
-#### Standing service: Client advisor
+#### Standing service: Workspace advisor
 
-A per-client advisor pool with shared client memory. When a pair or docs review converges (the reviewer signs off with no open findings), an advisor reads the change and briefs you before the author drafts the pull request; it also answers questions about what you read in the console. *(Uses this client’s bound profiles · advises; doesn’t approve for you.)*
+Advisors in this pool share the workspace’s memory and answer questions in its console. With briefings enabled, an advisor reads the change after the reviewer signs off and briefs you before the author drafts the pull request. *(Uses this workspace’s bound profiles · advises; doesn’t approve for you.)*
 
 #### Example initiative: Ship a dependable service
 
-One initiative (a goal and its tasks) · automatic delivery enabled (off by default).
+One initiative (a goal and its tasks) · automatic delivery enabled.
 
 - **`pair` — Implement a retry policy**
   - Roles: Author (`Claude Code`), Reviewer (`Codex`)
@@ -62,18 +62,18 @@ One initiative (a goal and its tasks) · automatic delivery enabled (off by defa
 
 Every task has its own branch, with separate conversations and worktrees for each role — independent context and cross-harness review keep an agent from grading its own work.
 
-*All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing per-client service, not a fourth template.*
+*All three built-in templates, with each role’s default agent. Task titles are illustrative. The advisor is a standing per-workspace service, not a fourth template.*
 
 ## A handoff in practice
 
-Every initiative starts in shadow mode: Callboard predicts whose turn is next and shows relays without typing into anything until you opt in.
+New initiatives deliver handoffs automatically by default. Choose shadow mode to see the next handoff and paste it yourself.
 
-1. **Plan and start in shadow mode**
+1. **Bind profiles and start a task**
    ```sh
+   callboard workspace set demo --claude ~/.claude --codex ~/.codex
    callboard plan demo.1 && callboard start demo.1
-   callboard delivery on demo   # opt in when ready
    ```
-   Launches the author and reviewer in separate `tmux` sessions and worktrees under the client’s bound profiles.
+   For an existing pair task in the demo workspace, Callboard launches the author and reviewer in separate `tmux` sessions and worktrees under the workspace’s bound profiles.
 
 2. **Exchange work with explicit signals**
    ```sh
@@ -84,22 +84,22 @@ Every initiative starts in shadow mode: Callboard predicts whose turn is next an
 
 3. **Read the briefing in your queue**
    ```sh
-   callboard attention
-   callboard console
+   callboard attention --workspace demo
+   callboard console --workspace demo
    ```
-   Once a review converges, a client advisor briefs you. Open questions, holds, and briefings surface in the CLI and local web console.
+   With briefings enabled, a workspace advisor briefs you when the review converges. Open questions, holds, and briefings surface in the CLI and local web console.
 
 4. **Approve the outbound gate**
    ```sh
    callboard ask --task demo.1 --kind pr-body ...
    ```
-   The author drafts the pull request description and waits. Your approval authorizes pushing and opening the PR.
+   The author drafts the pull request description. When you approve it, Callboard pushes the branch and opens the pull request.
 
 ## The rules behind the picture
 
 - **Signals, not guesses.** Agents submit work, sign review rounds with explicit verdicts, report completion, or ask a question. Callboard doesn’t interpret chat as approval.
 - **Idle doesn’t mean available.** Sessions live in interactive `tmux` panes you can attach to anytime. Typing into a session holds automatic delivery until released; a pending handoff waits and doesn’t disappear.
-- **Scope is explicit.** Bound client profiles and Callboard CLI lane checks keep routine work in its lane — a launched session cannot run developer commands or signal another task. These checks are not operating-system isolation.
+- **Scope is explicit.** Callboard limits which commands a task session can run and which task it can signal. For filesystem isolation on Linux, enable the workspace’s lane. Each session then runs in a bubblewrap mount namespace. Lanes are off by default and share the host network.
 
 ## Built in the open.
 
