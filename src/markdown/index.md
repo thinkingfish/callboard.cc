@@ -17,7 +17,9 @@ Runs locally with SQLite and Git review notes · Milestone 1.
 
 ## One workspace, fully coordinated
 
-In Callboard, a **workspace** keeps one body of work apart from another. For example, personal projects and open-source work can have separate accounts. Each workspace holds its repositories and initiatives (goals and their tasks). You choose which Claude Code and Codex profiles its sessions use. Each profile is a configuration directory for an account. A workspace also has its own settings, such as automatic handoff delivery, and its advisors share what they learn there. Callboard sends each session briefings and handoffs containing only its workspace’s data. ([SVG diagram](https://callboard.cc/managed-workspace.svg))
+In Callboard, a **workspace** keeps one body of work apart from another, such as personal projects and open-source maintenance. Each workspace has its own initiatives (goals and their tasks), and each initiative records the repositories it works in. You bind a workspace to the Claude Code and Codex profiles its sessions use. A profile is the configuration directory for an account. Two workspaces can share a profile.
+
+A workspace has its own preferences, such as whether Callboard types handoffs into sessions automatically. Its advisors, the sessions that brief you after a review, share one memory. Callboard launches sessions only under the profiles bound to their workspace and sends them briefings and handoffs containing only that workspace’s data. By default, a session can still read other workspaces’ files. For filesystem isolation on Linux, turn on the workspace’s lane (see “Scope is explicit”). ([SVG diagram](https://callboard.cc/managed-workspace.svg))
 
 ### Direction & judgment
 
@@ -75,7 +77,7 @@ New initiatives deliver handoffs automatically by default. Choose shadow mode to
    callboard task add retry --branch retry/policy --title "Implement a retry policy"
    callboard plan retry.1 && callboard start retry.1
    ```
-   Run these commands from the repository you want to work on. The demo workspace holds the retry initiative. Its first task is retry.1. Starting the pair task launches its author and reviewer in separate `tmux` sessions and worktrees under the workspace’s bound profiles.
+   Run these commands from the repository you want to work on. `workspace set` creates the demo workspace and binds its two profiles. If the workspace already exists, the command updates its profiles. The demo workspace holds the retry initiative. Its first task is retry.1. Starting the pair task launches its author and reviewer in separate `tmux` sessions and worktrees under the workspace’s bound profiles.
 
 2. **Exchange work with explicit signals**
    ```sh

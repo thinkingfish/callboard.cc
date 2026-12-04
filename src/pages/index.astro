@@ -34,7 +34,10 @@ const frontmatter = {
       <a class="small-link" href="/managed-workspace.svg">Open the SVG diagram</a>
     </div>
     <p class="section-intro">
-      In Callboard, a <strong>workspace</strong> keeps one body of work apart from another. For example, personal projects and open-source work can have separate accounts. Each workspace holds its repositories and initiatives (goals and their tasks). You choose which Claude Code and Codex profiles its sessions use. Each profile is a configuration directory for an account. A workspace also has its own settings, such as automatic handoff delivery, and its advisors share what they learn there. Callboard sends each session briefings and handoffs containing only its workspace’s data.
+      In Callboard, a <strong>workspace</strong> keeps one body of work apart from another, such as personal projects and open-source maintenance. Each workspace has its own initiatives (goals and their tasks), and each initiative records the repositories it works in. You bind a workspace to the Claude Code and Codex profiles its sessions use. A profile is the configuration directory for an account. Two workspaces can share a profile.
+    </p>
+    <p class="section-intro">
+      A workspace has its own preferences, such as whether Callboard types handoffs into sessions automatically. Its advisors, the sessions that brief you after a review, share one memory. Callboard launches sessions only under the profiles bound to their workspace and sends them briefings and handoffs containing only that workspace’s data. By default, a session can still read other workspaces’ files. For filesystem isolation on Linux, turn on the workspace’s lane (see <a href="#workspace-lane">Scope is explicit</a>).
     </p>
 
     <div class="architecture" role="group" aria-label="One workspace coordinated by Callboard">
@@ -187,7 +190,7 @@ const frontmatter = {
 callboard initiative add retry --workspace demo --name "Retry policy" --repo .
 callboard task add retry --branch retry/policy --title "Implement a retry policy"
 callboard plan retry.1 &amp;&amp; callboard start retry.1</code></pre>
-        <p>Run these commands from the repository you want to work on. The demo workspace holds the retry initiative. Its first task is retry.1. Starting the pair task launches its author and reviewer in separate <code>tmux</code> sessions and worktrees under the workspace’s bound profiles.</p>
+        <p>Run these commands from the repository you want to work on. <code>workspace set</code> creates the demo workspace and binds its two profiles. If the workspace already exists, the command updates its profiles. The demo workspace holds the retry initiative. Its first task is retry.1. Starting the pair task launches its author and reviewer in separate <code>tmux</code> sessions and worktrees under the workspace’s bound profiles.</p>
       </li>
       <li>
         <h3>Exchange work with explicit signals</h3>
@@ -221,7 +224,7 @@ callboard console --workspace demo</code></pre>
         <dd>Sessions live in interactive <code>tmux</code> panes you can attach to anytime. Typing into a session holds automatic delivery until released; a pending handoff waits and doesn’t disappear.</dd>
       </div>
       <div>
-        <dt>Scope is explicit.</dt>
+        <dt id="workspace-lane">Scope is explicit.</dt>
         <dd>Callboard checks its own commands to catch mistakes. It refuses developer-only commands from a task session and checks that the session signals its own task. For filesystem isolation on Linux, turn on the workspace’s lane (<code>lanes.enabled</code>). Each session then runs in a bubblewrap mount namespace that excludes repositories, worktrees, and profiles belonging only to other workspaces. Lanes are off by default and share the host network.</dd>
       </div>
     </dl>
