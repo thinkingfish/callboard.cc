@@ -92,7 +92,7 @@ for (const file of files.filter((file) => /sitemap.*\.xml$/.test(file))) {
     await read(await target(url.pathname));
   }
 }
-assert.equal(await read(join(root, 'managed-client.svg')), await read(resolve('illustrations/managed-client.svg')), 'Served SVG differs from illustrations/managed-client.svg');
+assert.equal(await read(join(root, 'managed-workspace.svg')), await read(resolve('illustrations/managed-workspace.svg')), 'Served SVG differs from illustrations/managed-workspace.svg');
 const headers = await read(join(root, '_headers'));
 assert(headers.includes('text/markdown'), 'Cloudflare Markdown MIME type missing');
 assert(!files.some((file) => file.endsWith('/CNAME')), 'Unexpected CNAME');
