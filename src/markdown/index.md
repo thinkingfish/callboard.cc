@@ -17,9 +17,9 @@ Runs locally with SQLite and Git review notes · Milestone 1.
 
 ## One workspace, fully coordinated
 
-In Callboard, a **workspace** keeps one body of work apart from another, such as personal projects and open-source maintenance. Each workspace has its own initiatives (goals and their tasks), and each initiative records the repositories it works in. You bind a workspace to the Claude Code and Codex profiles its sessions use. A profile is the configuration directory for an account. Two workspaces can share a profile.
+In Callboard, a **workspace** keeps one body of work apart from another, such as personal projects and open-source maintenance. Each workspace has its own initiatives (goals and their tasks), and each initiative records the repositories it works in. You bind a workspace to the Claude Code and Codex profiles its sessions use. A profile is the configuration directory for an account. Two workspaces that share a profile also share the account history, memory, and settings stored in that profile.
 
-A workspace has its own preferences, such as whether Callboard types handoffs into sessions automatically. Its advisors, the sessions that brief you after a review, share one memory. Callboard launches sessions only under the profiles bound to their workspace and sends them briefings and handoffs containing only that workspace’s data. By default, a session can still read other workspaces’ files. For filesystem isolation on Linux, turn on the workspace’s lane (see “Scope is explicit”). ([SVG diagram](https://callboard.cc/managed-workspace.svg))
+A workspace has its own preferences, such as whether new initiatives start with Callboard typing handoffs into sessions automatically. Its advisors, the sessions that brief you after a review, share one memory. Callboard launches sessions only under the profiles bound to their workspace. The prompts it sends them carry only that workspace’s data. By default, a session can still read other workspaces’ files. For filesystem isolation on Linux, turn on the workspace’s lane (see “Scope is explicit”). ([SVG diagram](https://callboard.cc/managed-workspace.svg))
 
 ### Direction & judgment
 
