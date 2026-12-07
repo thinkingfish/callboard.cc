@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 const root = resolve('dist');
 const origin = 'https://callboard.cc';
+const contentLicense = 'https://creativecommons.org/licenses/by/4.0/';
 const read = (path) => readFile(path, 'utf8');
 const stripFrontmatter = (source) => source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '');
 
@@ -36,6 +37,7 @@ for (const file of html) {
   const content = await read(file);
   const route = '/' + relative(root, file).replace(/index\.html$/, '');
   assert(!/<script\b/i.test(content), `Unexpected client-side script: ${file}`);
+  assert(content.includes(`rel="license" href="${contentLicense}"`), `Missing CC BY 4.0 notice: ${file}`);
   for (const match of content.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const url = new URL(decode(match[1]), origin + route);
     if (url.origin !== origin) continue;
@@ -67,6 +69,7 @@ const pages = await Promise.all([...bySlug.entries()].map(async ([slug, file]) =
 }));
 pages.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 const llms = await read(join(root, 'llms.txt'));
+assert(llms.includes(contentLicense), 'Missing CC BY 4.0 notice in llms.txt');
 let previous = -1;
 for (const page of pages) {
   const publishedMd = await read(join(root, `${page.slug}.md`));
@@ -79,10 +82,13 @@ for (const page of pages) {
   assert(position > previous, `Missing or unordered llms entry: ${page.slug}`);
   previous = position;
 }
-assert.equal(await read(join(root, 'llms-full.txt')), pages.map((page) => page.raw).join('\n\n---\n\n'));
+const [licenseNotice, ...fullText] = (await read(join(root, 'llms-full.txt'))).split('\n\n---\n\n');
+assert(licenseNotice.includes(contentLicense), 'llms-full.txt must open with the CC BY 4.0 notice');
+assert.equal(fullText.join('\n\n---\n\n'), pages.map((page) => page.raw).join('\n\n---\n\n'));
 assert((await read(join(root, '404.html'))).includes('Page not found.'));
 const feed = await read(join(root, 'feed.xml'));
 assert(feed.includes('<rss') && feed.includes('<item>'), 'RSS must contain a piece');
+assert(/<copyright>[^<]*creativecommons\.org\/licenses\/by\/4\.0\/[^<]*<\/copyright>/.test(feed), 'RSS must carry the CC BY 4.0 notice');
 const sitemapIndex = await read(join(root, 'sitemap-index.xml'));
 assert(sitemapIndex.includes('<sitemapindex'), 'Missing sitemap index');
 for (const file of files.filter((file) => /sitemap.*\.xml$/.test(file))) {
@@ -97,4 +103,4 @@ const headers = await read(join(root, '_headers'));
 assert(headers.includes('text/markdown'), 'Cloudflare Markdown MIME type missing');
 assert(!files.some((file) => file.endsWith('/CNAME')), 'Unexpected CNAME');
 assert(!files.some((file) => file.includes('/drafts/')), 'Drafts must not be published');
-console.log(`Checked ${html.length} HTML pages, ${links} local links/assets, ${pages.length} clean Markdown exports, llms files, RSS, sitemap, and 404.`);
+console.log(`Checked ${html.length} HTML pages, ${links} local links/assets, ${pages.length} clean Markdown exports, llms files, RSS, sitemap, 404, and license notices.`);

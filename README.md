@@ -36,7 +36,7 @@ pnpm build
 pnpm preview
 ```
 
-The build writes `dist/` and then checks internal links, fragment targets, local assets, raw Markdown copies, the llms files, RSS, sitemap, and the 404 page. Run the checks separately with `pnpm check:dist`.
+The build writes `dist/` and then checks internal links, fragment targets, local assets, raw Markdown copies, the llms files, RSS, sitemap, the 404 page, and the license notices. Run the checks separately with `pnpm check:dist`.
 
 ### From a script or agent
 
@@ -112,8 +112,17 @@ If the build reports `HTML layout markup found in Markdown export`, check the bo
 - `src/pages/index.astro` imports the shared layout to render the homepage. Update its Markdown companion, `src/markdown/index.md`, by hand when the homepage text changes. Its body supplies `/index.md`, and its front matter supplies the homepage's footer entry, reading order, and RSS entry. For a Markdown article, the article itself supplies both versions.
 - Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-workspace.svg`), with no external fonts, trackers, embeds, or client-side JavaScript.
 - `/index.md` (and `/<page>.md` for additional pages) serves clean Markdown without front matter or layout HTML. Every content page links its Markdown and declares a `text/markdown` alternate. Cloudflare response types are configured in `public/_headers`.
-- `/llms.txt` lists the pages in reading order; `/llms-full.txt` concatenates those clean Markdown exports. RSS and the sitemap are generated at build time.
+- `/llms.txt` lists the pages in reading order; `/llms-full.txt` opens with the license notice, then concatenates those clean Markdown exports. RSS and the sitemap are generated at build time.
 - The SVG diagram is served from `public/managed-workspace.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `7844e89`, using illustrative tasks and built-in default harness assignments.
 - `drafts/first-piece/` preserves the earlier essay and its figures. These drafts are not published; the diagram-led site supersedes that version.
 
 The error page uses the same layout but has no Markdown alternate or feed entry. The sitemap includes HTML pages only.
+
+## License
+
+Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0). To credit the writing or illustrations, name Yao Yue and link to <https://callboard.cc>.
+
+- **Writing and illustrations (CC BY 4.0):** `src/markdown/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); `illustrations/managed-workspace.svg`; and the SVGs in `public/`, including `favicon.svg`.
+- **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-workspace.py` and its `managed-workspace.checks.json`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
+
+Where a file holds both, as `src/pages/index.astro` does, its prose is CC BY 4.0 and its markup and logic are MIT. The two license files are not covered by either license. Dependencies installed by pnpm keep their own licenses.
