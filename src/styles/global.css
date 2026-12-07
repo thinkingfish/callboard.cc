@@ -82,12 +82,12 @@ h2 { font-size: 1.45rem; letter-spacing: -.025em; }
 .records > div + div { border-left: 1px solid var(--line); }
 .record-label { font-size: .875rem; }
 .records p { font-size: .875rem; color: var(--muted); margin-top: 3px; }
-.client-scope { border: 1px solid var(--strong-line); padding: 25px; background: var(--surface); }
-.client-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-.client-heading h3 { font-size: 1.35rem; letter-spacing: -.025em; }
-.client-heading h3 .block-label { margin-bottom: 5px; }
+.workspace-scope { border: 1px solid var(--strong-line); padding: 25px; background: var(--surface); }
+.workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.workspace-heading h3 { font-size: 1.35rem; letter-spacing: -.025em; }
+.workspace-heading h3 .block-label { margin-bottom: 5px; }
 .scope-note { font-size: .875rem; color: var(--muted); }
-.client-description { font-size: .95rem; color: var(--muted); margin-top: 9px; }
+.workspace-description { font-size: .95rem; color: var(--muted); margin-top: 9px; }
 .advisor-service { display: grid; grid-template-columns: 210px 1fr; gap: 24px; margin-top: 22px; padding: 18px 20px; border: 1px solid var(--line); background: var(--paper); }
 .advisor-head h4 { font-size: 1.15rem; letter-spacing: -.02em; }
 .advisor-head h4 .block-label { margin-bottom: 5px; }
@@ -114,7 +114,7 @@ h2 { font-size: 1.45rem; letter-spacing: -.025em; }
 .task-steps { padding: 0; margin: 22px 0; list-style: none; color: var(--muted); font-size: .875rem; }
 .task-steps li + li { margin-top: 7px; }
 .task-note { font-size: .875rem; color: var(--muted); margin-top: auto; }
-.client-footer { font-size: .875rem; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; color: var(--muted); }
+.workspace-footer { font-size: .875rem; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; color: var(--muted); }
 .diagram-caption { color: var(--muted); font-size: .875rem; margin-top: 15px; max-width: 780px; }
 .walkthrough { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); }
 .steps-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; counter-reset: step; }
@@ -150,7 +150,7 @@ dd { margin: 5px 0 0; color: var(--muted); font-size: 1rem; }
   .person-node { padding: 17px; }
   .coordinator { grid-template-columns: 190px 1fr; gap: 20px; }
   .advisor-service { grid-template-columns: 175px 1fr; gap: 18px; }
-  .client-scope { padding: 20px; }
+  .workspace-scope { padding: 20px; }
   .task { padding-inline: 14px; }
   .role { flex-direction: column; gap: 0; }
   .steps-grid { grid-template-columns: 1fr; }
@@ -176,8 +176,8 @@ dd { margin: 5px 0 0; color: var(--muted); font-size: 1rem; }
   .records { grid-template-columns: 1fr; }
   .records > div { padding: 14px 20px; }
   .records > div + div { border-left: 0; border-top: 1px solid var(--line); }
-  .client-heading, .initiative-heading { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .client-heading h3 { font-size: 1.2rem; }
+  .workspace-heading, .initiative-heading { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .workspace-heading h3 { font-size: 1.2rem; }
   .advisor-service { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
   .task-grid { grid-template-columns: 1fr; }
   .task, .task:first-child, .task:last-child { padding: 0; }

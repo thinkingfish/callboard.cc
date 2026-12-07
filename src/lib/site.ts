@@ -4,7 +4,7 @@ export const site = {
   url: 'https://callboard.cc',
   repository: 'https://github.com/thinkingfish/callboard',
   source: 'https://github.com/thinkingfish/callboard.cc',
-  revision: '0bdf4cee213e22ae38ec950edb94fc34de4f2407',
+  revision: '7844e898c98b44a6aa89abf0e03b7773ed90d2ec',
   copyright: '© 2026 Yao Yue',
   contentLicense: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
   codeLicense: { name: 'MIT License', url: 'https://github.com/thinkingfish/callboard.cc/blob/main/LICENSE-MIT' },
