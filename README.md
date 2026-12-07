@@ -49,3 +49,12 @@ Connecting the repository, enabling preview builds, configuring the custom domai
 - `drafts/first-piece/` preserves the earlier essay and its figures. These drafts are not published; the diagram-led site supersedes that version.
 
 The error page uses the same layout but has no Markdown alternate or feed entry. Future Markdown pages are picked up automatically; the sitemap includes HTML pages only.
+
+## License
+
+Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0). To credit the writing or illustrations, name Yao Yue and link to <https://callboard.cc>.
+
+- **Writing and illustrations (CC BY 4.0):** `src/markdown/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); `illustrations/managed-client.svg`; and the SVGs in `public/`, including `favicon.svg`.
+- **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-client.py` and its `managed-client.checks.json`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
+
+Where a file holds both, as `src/pages/index.astro` does, its prose is CC BY 4.0 and its markup and logic are MIT. The two license files are not covered by either license. Dependencies installed by pnpm keep their own licenses.
