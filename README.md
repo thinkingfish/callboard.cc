@@ -56,6 +56,16 @@ pnpm build && pnpm preview --background
 
 A background start requires a build in `dist/`. If startup fails, `pnpm preview --background` exits with a nonzero status. Check `.astro/preview.log` in the checkout root for output from the background process. On success, it returns once the preview is serving. Run the JSON status check again to read its URL.
 
+## Check and CI
+
+`pnpm check` runs the full check a merge needs: `astro check` typechecks the site's `.astro` and TypeScript files, then `astro build` writes `dist/` and `scripts/check-dist.mjs` checks it. Run it from the checkout root after `pnpm install --frozen-lockfile`. `npm run check` runs the same script without pnpm; it is what `callboard check` runs.
+
+```sh
+pnpm check
+```
+
+GitHub Actions (`.github/workflows/check.yml`) runs `pnpm run check` on each pull request and each push to `main`. It uses the Node version in `.node-version` and the pnpm version in `package.json`, installs from the lockfile with `--frozen-lockfile`, and caches the pnpm store. A pull request run checks GitHub's merge of the PR into its base. Before the check, the job prints a notice naming the commits it checked (`.github/name-checked.sh`, copied from Callboard). Callboard's PR poll reads the notice. A pull request run prints `head <sha> merged with base <sha>` and a push prints `commit <sha>`.
+
 ## Cloudflare
 
 This follows MapSF's **Workers static assets** setup: `wrangler.jsonc` serves `./dist` and sets `not_found_handling: "404-page"`, so a missing route gets the generated `404.html`. No server runtime or adapter is needed.
@@ -123,6 +133,6 @@ The error page uses the same layout but has no Markdown alternate or feed entry.
 Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0). To credit the writing or illustrations, name Yao Yue and link to <https://callboard.cc>.
 
 - **Writing and illustrations (CC BY 4.0):** `src/markdown/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); `illustrations/managed-workspace.svg`; and the SVGs in `public/`, including `favicon.svg`.
-- **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-workspace.py` and its `managed-workspace.checks.json`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
+- **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-workspace.py` and its `managed-workspace.checks.json`, the CI workflow and notice script in `.github/`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
 
 Where a file holds both, as `src/pages/index.astro` does, its prose is CC BY 4.0 and its markup and logic are MIT. The two license files are not covered by either license. Dependencies installed by pnpm keep their own licenses.
