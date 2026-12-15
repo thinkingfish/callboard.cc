@@ -64,7 +64,7 @@ A background start requires a build in `dist/`. If startup fails, `pnpm preview 
 pnpm check
 ```
 
-GitHub Actions (`.github/workflows/check.yml`) runs `pnpm run check` on each pull request and each push to `main`. It uses the Node version in `.node-version` and the pnpm version in `package.json`, installs from the lockfile with `--frozen-lockfile`, and caches the pnpm store. A pull request run checks GitHub's merge of the PR into its base. Before the check, the job prints a notice naming the commits it checked (`.github/name-checked.sh`, copied from Callboard). Callboard's PR poll reads the notice. A pull request run prints `head <sha> merged with base <sha>` and a push prints `commit <sha>`.
+GitHub Actions (`.github/workflows/check.yml`) runs `pnpm run check` on each pull request and each push to `main`. It uses the Node version in `.node-version` and the pnpm version in `package.json`, installs from the lockfile with `--frozen-lockfile`, and caches the pnpm store. A pull request run checks GitHub's merge of the PR into its base. Before the check, the job prints a notice naming the commits it checked (`.github/name-checked.sh`, copied from Callboard). The notice uses the same format as Callboard's own CI. A pull request run prints `head <sha> merged with base <sha>` and a push prints `commit <sha>`.
 
 ## Cloudflare
 

@@ -6,8 +6,9 @@
 #
 #   head <sha> merged with base <sha>
 #
-# Callboard's PR poll reads it (src/core/ci.ts in thinkingfish/callboard) to
-# tell whether CI passed on the PR's head merged with its current base. The
+# The notice uses the format of Callboard's own CI, which Callboard's PR poll
+# reads (src/core/ci.ts in thinkingfish/callboard). The poll counts only
+# Callboard's own CI jobs so far, so it does not read this job's notice. The
 # check needs no secret.
 name: check
 
