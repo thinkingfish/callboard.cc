@@ -1,0 +1,44 @@
+# The site's full check (the check script in package.json: typecheck, build,
+# and the dist check) on each pull request and each push to main. A
+# pull_request run checks out GitHub's merge of the PR's head into its base
+# (refs/pull/<n>/merge), the tree a merge would make, and the job names the
+# two commits of that merge in a notice:
+#
+#   head <sha> merged with base <sha>
+#
+# The notice uses the format of Callboard's own CI, which Callboard's PR poll
+# reads (src/core/ci.ts in thinkingfish/callboard). The poll counts only
+# Callboard's own CI jobs so far, so it does not read this job's notice. The
+# check needs no secret.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same PR or branch makes an older run moot.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Name the commits this job checks
+        run: .github/name-checked.sh
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
