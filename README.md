@@ -141,12 +141,12 @@ Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); th
 
 Where a file holds both, as `src/pages/index.astro` does, its prose is CC BY 4.0 and its markup and logic are MIT. The two license files are not covered by either license. Dependencies installed by pnpm keep their own licenses.
 
-### Credit an edited illustration
+### Credit the writing and illustrations
 
-The [homepage](https://callboard.cc) footer links to the [CC BY 4.0 license summary](https://creativecommons.org/licenses/by/4.0/). See section 3(a) of [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) for the full attribution conditions.
+Include the copyright notice © 2026 Yao Yue and links to the [callboard.cc homepage](https://callboard.cc) and the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/). The **CC BY 4.0** link in the homepage footer leads to the same license page. Where reasonably practicable, also link directly to the original article or illustration. You can use its title as the link text.
 
-For writing and illustrations, include the copyright notice © 2026 Yao Yue and link to the original, <https://callboard.cc>, and the CC BY 4.0 license. If you edited the work, describe your changes. Keep any notices of earlier edits too.
+If you edited the work, describe your changes. Keep any earlier edit notices. Section 3(a) of [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) gives the full attribution conditions.
 
-The published diagram at <https://callboard.cc/managed-workspace.svg> has no previous modification notices. Its title in `public/managed-workspace.svg` is “One workspace, fully coordinated by Callboard”. Adapt this example caption to your medium and replace the crop description with your own changes.
+The published diagram at <https://callboard.cc/managed-workspace.svg> has no earlier edit notices. Its title in `public/managed-workspace.svg` is “One workspace, fully coordinated by Callboard”. Adapt this example caption to your medium and replace the crop description with your own changes.
 
 > Cropped to the pair task panel from [One workspace, fully coordinated by Callboard](https://callboard.cc/managed-workspace.svg), © 2026 Yao Yue, [callboard.cc](https://callboard.cc), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
