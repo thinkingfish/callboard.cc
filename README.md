@@ -107,7 +107,7 @@ Start the body with a `#` heading for readers. Include both a `title` and a `des
 
 | Field | How to use it |
 | --- | --- |
-| `layout` | Select the shared HTML layout to get the site header, footer, and Markdown link. The path is relative to the article file. From `src/pages/notes/`, use `../../layouts/Page.astro`. Omitting `layout` fails the build with `Missing Markdown alternate`. |
+| `layout` | The shared layout adds the site header, footer, and Markdown link. If `pnpm build` reports `Missing CC BY 4.0 notice` followed by the HTML path for your article, check the front matter for a missing `layout`. For `src/pages/guide.md`, restore `layout: ../layouts/Page.astro`. Adjust the path relative to the article file. From `src/pages/notes/`, use `../../layouts/Page.astro`. Then rerun `pnpm build`. |
 | `title` | Supply the article name for the browser tab, footer link, and `/llms.txt`. If omitted, the build passes with an empty footer link and an `undefined` title in `/llms.txt`. |
 | `description` | Supply a summary for the HTML meta description, `/llms.txt`, and any RSS entry. If omitted, the build passes with the site description in the HTML and `undefined` in `/llms.txt`. |
 | `order` | Use a nonnegative integer. The footer, `/llms.txt`, and `/llms-full.txt` list lower numbers first, with ties sorted by path. The homepage sets `order: 1` in `src/markdown/index.md`. To choose a position, compare that value with the orders in any Markdown articles under `src/pages/`. Omitting `order` fails the build with `Reading order required`. |
@@ -131,6 +131,12 @@ The error page uses the same layout but has no Markdown alternate or feed entry.
 ## License
 
 Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0). To credit the writing or illustrations, name Yao Yue and link to <https://callboard.cc>.
+
+Follow **CC BY 4.0** in the [homepage](https://callboard.cc) footer for the license summary. See section 3(a) of [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) for the full attribution conditions.
+
+If you share an edited illustration, describe your changes and keep any previous modification notices. You can adapt this example caption to your medium and replace the crop description with your own edit.
+
+> Cropped to the pair task panel from [One workspace, fully coordinated by Callboard](https://callboard.cc/managed-workspace.svg), © 2026 Yao Yue, [callboard.cc](https://callboard.cc), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - **Writing and illustrations (CC BY 4.0):** `src/markdown/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); `illustrations/managed-workspace.svg`; and the SVGs in `public/`, including `favicon.svg`.
 - **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-workspace.py` and its `managed-workspace.checks.json`, the CI workflow and notice script in `.github/`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
