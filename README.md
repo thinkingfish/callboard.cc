@@ -107,13 +107,17 @@ Start the body with a `#` heading for readers. Include both a `title` and a `des
 
 | Field | How to use it |
 | --- | --- |
-| `layout` | The shared layout adds the site header, footer, and Markdown link. If `pnpm build` reports `Missing CC BY 4.0 notice` followed by the HTML path for your article, check the front matter for a missing `layout`. For `src/pages/guide.md`, restore `layout: ../layouts/Page.astro`. Adjust the path relative to the article file. From `src/pages/notes/`, use `../../layouts/Page.astro`. Then rerun `pnpm build`. |
+| `layout` | The shared layout adds the header, footer, and Markdown link. If you see `Missing CC BY 4.0 notice`, check for a missing `layout` in the front matter. Use `layout: ../layouts/Page.astro` for `src/pages/guide.md`. The path is relative to the article, so use `../../layouts/Page.astro` from `src/pages/notes/`. |
 | `title` | Supply the article name for the browser tab, footer link, and `/llms.txt`. If omitted, the build passes with an empty footer link and an `undefined` title in `/llms.txt`. |
 | `description` | Supply a summary for the HTML meta description, `/llms.txt`, and any RSS entry. If omitted, the build passes with the site description in the HTML and `undefined` in `/llms.txt`. |
 | `order` | Use a nonnegative integer. The footer, `/llms.txt`, and `/llms-full.txt` list lower numbers first, with ties sorted by path. The homepage sets `order: 1` in `src/markdown/index.md`. To choose a position, compare that value with the orders in any Markdown articles under `src/pages/`. Omitting `order` fails the build with `Reading order required`. |
 | `feed`, `date` | To include the article in RSS, add both `feed: true` and a publication date such as `date: 2026-12-03`. If either is missing, the build skips the article when generating RSS and continues. |
 
 Run `pnpm build`, then `pnpm preview`. Open `/guide/` at the address the preview command prints. Check that the article has the site header and footer. In the footer, follow **This page as Markdown** to `/guide.md`. The copy contains only the body, starting with `# Reading guide`. If the preview output includes `astro preview stop`, it is running in the background. When finished, run that command through pnpm as `pnpm exec astro preview stop`. For a foreground preview, press Ctrl+C.
+
+If `pnpm build` reports `Missing CC BY 4.0 notice` followed by an HTML path, use that path to find your article. `dist/guide/index.html` comes from `src/pages/guide.md`, and `dist/notes/release/index.html` comes from `src/pages/notes/release.md`. The shared layout supplies the footer with the required license link. If the front matter lacks `layout`, add the line shown above and rerun `pnpm build`.
+
+If the build reports `Could not resolve` followed by the layout path and the article's source path, correct the layout path relative to the article and rerun `pnpm build`.
 
 If the build reports `HTML layout markup found in Markdown export`, check the body for opening `<div>`, `<section>`, `<article>`, or `<span>` tags, including inside code blocks. The build also rejects script tags and broken internal links in the rendered HTML. For a link ending in a fragment such as `#reading-guide`, check that the target page has an element with that ID.
 
@@ -130,15 +134,19 @@ The error page uses the same layout but has no Markdown alternate or feed entry.
 
 ## License
 
-Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0). To credit the writing or illustrations, name Yao Yue and link to <https://callboard.cc>.
-
-Follow **CC BY 4.0** in the [homepage](https://callboard.cc) footer for the license summary. See section 3(a) of [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) for the full attribution conditions.
-
-If you share an edited illustration, describe your changes and keep any previous modification notices. You can adapt this example caption to your medium and replace the crop description with your own edit.
-
-> Cropped to the pair task panel from [One workspace, fully coordinated by Callboard](https://callboard.cc/managed-workspace.svg), © 2026 Yao Yue, [callboard.cc](https://callboard.cc), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0).
 
 - **Writing and illustrations (CC BY 4.0):** `src/markdown/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); `illustrations/managed-workspace.svg`; and the SVGs in `public/`, including `favicon.svg`.
 - **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-workspace.py` and its `managed-workspace.checks.json`, the CI workflow and notice script in `.github/`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
 
 Where a file holds both, as `src/pages/index.astro` does, its prose is CC BY 4.0 and its markup and logic are MIT. The two license files are not covered by either license. Dependencies installed by pnpm keep their own licenses.
+
+### Credit an edited illustration
+
+The [homepage](https://callboard.cc) footer links to the [CC BY 4.0 license summary](https://creativecommons.org/licenses/by/4.0/). See section 3(a) of [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) for the full attribution conditions.
+
+For writing and illustrations, include the copyright notice © 2026 Yao Yue and link to the original, <https://callboard.cc>, and the CC BY 4.0 license. If you edited the work, describe your changes. Keep any notices of earlier edits too.
+
+The published diagram at <https://callboard.cc/managed-workspace.svg> has no previous modification notices. Its title in `public/managed-workspace.svg` is “One workspace, fully coordinated by Callboard”. Adapt this example caption to your medium and replace the crop description with your own changes.
+
+> Cropped to the pair task panel from [One workspace, fully coordinated by Callboard](https://callboard.cc/managed-workspace.svg), © 2026 Yao Yue, [callboard.cc](https://callboard.cc), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
