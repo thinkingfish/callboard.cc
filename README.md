@@ -115,7 +115,9 @@ Start the body with a `#` heading for readers. Include both a `title` and a `des
 
 Run `pnpm build`, then `pnpm preview`. Open `/guide/` at the address the preview command prints. Check that the article has the site header and footer. In the footer, follow **This page as Markdown** to `/guide.md`. The copy contains only the body, starting with `# Reading guide`. If the preview output includes `astro preview stop`, it is running in the background. When finished, run that command through pnpm as `pnpm exec astro preview stop`. For a foreground preview, press Ctrl+C.
 
-If `pnpm build` reports `Missing CC BY 4.0 notice` followed by an HTML path, use that path to find your article. `dist/guide/index.html` comes from `src/pages/guide.md`, and `dist/notes/release/index.html` comes from `src/pages/notes/release.md`. The shared layout supplies the footer with the required license link. If the front matter lacks `layout`, add the line shown above and rerun `pnpm build`.
+If `pnpm build` reports `Missing CC BY 4.0 notice` followed by an HTML path, use that path to find your article. `dist/guide/index.html` comes from `src/pages/guide.md`, and `dist/notes/release/index.html` comes from `src/pages/notes/release.md`. The shared layout supplies the footer with the required license link.
+
+If the front matter lacks `layout`, add `layout: ../layouts/Page.astro` for articles directly in `src/pages/` or `layout: ../../layouts/Page.astro` for articles in `src/pages/notes/`. Rerun `pnpm build`. On success, the last line starts with `Checked` and lists the HTML page count.
 
 If the build reports `Could not resolve` followed by the layout path and the article's source path, correct the layout path relative to the article and rerun `pnpm build`.
 
@@ -147,6 +149,6 @@ Include the copyright notice © 2026 Yao Yue and links to the [callboard.cc home
 
 If you edited the work, describe your changes. Keep any earlier edit notices. Section 3(a) of [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) gives the full attribution conditions.
 
-The published diagram at <https://callboard.cc/managed-workspace.svg> has no earlier edit notices. Its title in `public/managed-workspace.svg` is “One workspace, fully coordinated by Callboard”. Adapt this example caption to your medium and replace the crop description with your own changes.
+The published diagram at <https://callboard.cc/managed-workspace.svg> has no earlier edit notices. Its title in `public/managed-workspace.svg` is “One workspace, fully coordinated by Callboard”. Adapt this example caption to your medium. Replace the crop description with a short account of your own edits, such as “Recolored the boxes and removed the solo task panel.”
 
 > Cropped to the pair task panel from [One workspace, fully coordinated by Callboard](https://callboard.cc/managed-workspace.svg), © 2026 Yao Yue, [callboard.cc](https://callboard.cc), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
