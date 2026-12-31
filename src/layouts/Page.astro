@@ -1,7 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { site } from '../lib/site';
+import { guidePolicy, site } from '../lib/site';
 import '../styles/global.css';
 const { frontmatter = {} } = Astro.props;
 const { title = site.title, description = site.description, kind = 'article' } = frontmatter;
@@ -13,6 +13,7 @@ const markdown = kind === 'error' ? undefined : `/${slug}.md`;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {kind === 'guide' && <meta http-equiv="Content-Security-Policy" content={guidePolicy} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)" />
@@ -27,8 +28,9 @@ const markdown = kind === 'error' ? undefined : `/${slug}.md`;
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="page">
       <SiteHeader />
-      <main id="main" class:list={[kind !== 'home' && 'prose']}><slot /></main>
+      <main id="main" class:list={[kind !== 'home' && kind !== 'guide' && 'prose']}><slot /></main>
       <SiteFooter markdown={markdown} />
     </div>
+    {kind === 'guide' && <script is:inline type="module" src="/guide.js"></script>}
   </body>
 </html>

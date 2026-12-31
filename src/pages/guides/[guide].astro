@@ -1,0 +1,52 @@
+---
+import Page from '../../layouts/Page.astro';
+import { guideHtml, type GuideFrontmatter } from '../../lib/guides';
+import { site } from '../../lib/site';
+import '../../styles/guide.css';
+
+interface GuideModule { frontmatter: GuideFrontmatter; compiledContent: () => Promise<string> }
+
+export function getStaticPaths() {
+  const guides = import.meta.glob<GuideModule>('../../guides/*.md', { eager: true });
+  return Object.entries(guides).map(([path, guide]) => ({ params: { guide: path.split('/').at(-1)!.replace(/\.md$/, '') }, props: { guide } }));
+}
+const { guide } = Astro.props as { guide: GuideModule };
+const fm = guide.frontmatter;
+const slug = Astro.params.guide!;
+const [, heading, body] = /^\s*(<h1[\s\S]*?<\/h1>)([\s\S]*)$/.exec(guideHtml(await guide.compiledContent(), fm))!;
+const day = new Date(fm.checked).toISOString().slice(0, 10);
+---
+<Page frontmatter={{ title: fm.title, description: fm.description, kind: 'guide' }}>
+  <article class="guide" data-guide={slug}>
+    <Fragment set:html={heading} />
+    <p class="guide-meta">Commands checked on {day} against Callboard <a href={`${site.repository}/commit/${fm.callboard}`}>{fm.callboard.slice(0, 7)}</a>. To have a coding agent take you through this guide, give it <a href={`/guides/${slug}.md`}>the Markdown copy</a>.</p>
+    <section class="guide-setup" aria-labelledby="your-setup">
+      <h2 id="your-setup">Your setup</h2>
+      <p>The steps below show only what applies to your answers.</p>
+      {fm.choices.map((c) => (
+        <fieldset>
+          <legend>{c.label}</legend>
+          {c.options.map((o, i) => <label><input type="radio" name={c.id} id={`${c.id}-${o.id}`} value={o.id} checked={i === 0} /> <span>{o.label}</span></label>)}
+        </fieldset>
+      ))}
+      <div data-with-script hidden>
+        <p>Type your own names, and the commands below use them.</p>
+        <div class="guide-names">
+          {fm.names.map((n) => (
+            <div>
+              <label for={`name-${n.id}`}>{n.label}<input type="text" id={`name-${n.id}`} data-name={n.id} data-kind={n.kind} value={n.example} autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby={`name-${n.id}-problem`} /></label>
+              <p class="guide-problem" id={`name-${n.id}-problem`} role="status"></p>
+            </div>
+          ))}
+        </div>
+        <p class="guide-meta">Your answers stay in this browser. Nothing is sent. <button type="button" id="guide-forget">Forget my answers</button></p>
+      </div>
+      <div data-without-script>
+        <p>The commands use example names. Replace each with your own wherever it appears:</p>
+        <ul>{fm.names.map((n) => <li>{n.label}: <code>{n.example}</code>{n.kind === 'path' && <> (also written <code>{n.example.replace('~', '$HOME')}</code>)</>}</li>)}</ul>
+      </div>
+      <p class="sr-only" id="guide-said" role="status"></p>
+    </section>
+    <div class="guide-body"><Fragment set:html={body} /></div>
+  </article>
+</Page>

@@ -14,6 +14,8 @@ const pageModules = import.meta.glob<MarkdownModule>('../pages/**/*.md');
 const pageSources = import.meta.glob<string>('../pages/**/*.md', { query: '?raw', import: 'default', eager: true });
 const companionModules = import.meta.glob<MarkdownModule>('../markdown/**/*.md');
 const companionSources = import.meta.glob<string>('../markdown/**/*.md', { query: '?raw', import: 'default', eager: true });
+const guideModules = import.meta.glob<MarkdownModule>('../guides/*.md');
+const guideSources = import.meta.glob<string>('../guides/*.md', { query: '?raw', import: 'default', eager: true });
 
 export function stripFrontmatter(source: string): string {
   return source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '');
@@ -30,6 +32,11 @@ export async function getPages() {
   for (const [path, load] of Object.entries(companionModules)) {
     const slug = path.replace('../markdown/', '').replace(/\.md$/, '');
     entries.set(slug, { load, raw: stripFrontmatter(companionSources[path]) });
+  }
+
+  for (const [path, load] of Object.entries(guideModules)) {
+    const slug = path.replace('../', '').replace(/\.md$/, '');
+    entries.set(slug, { load, raw: stripFrontmatter(guideSources[path]) });
   }
 
   const pages = await Promise.all(

@@ -1,0 +1,49 @@
+# Runs the commands of the setup guides (scripts/check-guides.mjs). On a pull
+# request that touches them: at the Callboard commit each guide names. Every
+# Monday: at Callboard's main, to learn that a guide has gone stale. GitHub
+# notifies whoever last changed the schedule when that run fails. No secret, no
+# account: agents and GitHub are stand-ins.
+name: guides
+
+on:
+  pull_request:
+    paths:
+      - src/guides/**
+      - src/lib/guides.ts
+      - scripts/check-guides.mjs
+      - scripts/guide-file.mjs
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/guides.yml
+  schedule:
+    - cron: '17 15 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guides-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guides:
+    name: guides
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Ubuntu 24.04 lets a program make the namespace that bubblewrap needs only
+      # with this restriction lifted. The runner is a machine of its own.
+      - name: Install tmux and bubblewrap
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends tmux bubblewrap
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:guides ${{ github.event_name == 'pull_request' && ' ' || '--callboard main' }}
