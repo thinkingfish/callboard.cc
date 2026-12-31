@@ -40,7 +40,7 @@ choices:
       - id: 'off'
         label: Not now. They can read what I can read
       - id: 'on'
-        label: Yes, turn on file isolation (a lane)
+        label: Yes, turn on file isolation
 ---
 
 # Set up your own Callboard
@@ -54,7 +54,7 @@ Ask the developer these questions first, and follow only the parts that match th
 
 - **Which coding agents do you have a plan for?** Claude Code and Codex, Claude Code only, or Codex only.
 - **Which repository will you try it on?** A new private one, made for practice, or one of my own, already on GitHub.
-- **Should agents be kept away from the rest of your files?** Not now, or yes, turn on file isolation (a lane).
+- **Should agents be kept away from the rest of your files?** Not now, or yes, turn on file isolation.
 
 Ask for these names too, and replace the examples with them everywhere, in commands and in what you should see:
 
@@ -80,7 +80,7 @@ It fits if all of these are true:
 
 If one of these is not true, stop here. Nothing is installed yet.
 
-The rest takes one sitting. You need two terminals.
+The rest takes one sitting. You need two terminals. Commands often print more lines than this guide mentions. After "You should see", look only for the part it names.
 
 ## 2. Check your tools
 
@@ -169,7 +169,7 @@ cd "$HOME" && claude
 ```
 
 1. Answer its first questions, and sign in if it asks. If it asks whether you trust the folder, choose yes. **The arrow starts on "No, exit"**, so press the down arrow before Enter.
-2. Type `/config`, find **Prompt suggestions**, and turn it off. Callboard takes a suggestion in the input box for something you typed, and then waits for you.
+2. Type `/config` and press Enter. Type `/`, then `prompt`, to find **Prompt suggestions**. Move to it with the down arrow, press Space until it says `off`, and press Escape. **Do not skip this**: Callboard takes a suggestion in the input box for something you typed, and then waits for you.
 3. Type `/exit`.
 <!-- end -->
 
@@ -312,9 +312,13 @@ callboard watch
 
 It prints a line that starts with `watching`. Leave it open, and go back to the first terminal.
 
+<!-- fixes -->
+- **It also says that tmux does not answer.** `tmux` is the program that keeps the agents' windows. Run `tmux list-sessions` in the first terminal. If it lists sessions, wait a few seconds: the message clears by itself. If it does not, no agent can start yet: see [Check the tmux session list](https://github.com/thinkingfish/callboard/blob/7abde91a8c9bcf18e95edcadc56e17ea3906724c/docs/guide/attention.md#check-the-tmux-session-list).
+<!-- end -->
+
 ## 8. Add your first task
 
-An **initiative** is a group of tasks with one purpose, in one or more repositories. Make one for this repository, and add a task to it. The **brief** is what the agent is asked to do.
+An **initiative** is a group of tasks with one purpose, in one or more repositories. Make one for this repository, and add a task to it. The **brief** is what the agent is asked to do. The **template** says which agent writes and which one reviews.
 
 ```sh
 cd "$HOME/code/my-app"
@@ -369,7 +373,7 @@ You should see `Launch plan for harvest.1`, with an `AUTHOR` and a `REVIEWER`, a
 callboard start harvest.1
 ```
 
-Each agent now runs in a window of its own, inside `tmux`. Callboard never answers an agent's question about permission. You do. Within a minute, look at each agent once. This prints how to open the author's window:
+It prints one line for the author and one for the reviewer, each with the word `started`. Each agent now runs in a window of its own, inside `tmux`, and works in a copy of the repository of its own, under `.callboard-worktrees` in the repository's folder. Git ignores that folder. Callboard never answers an agent's question about permission. You do. Within a minute, look at each agent once. This prints how to open the author's window:
 
 <!-- by hand: needs a running agent -->
 ```sh
@@ -384,6 +388,10 @@ Do the same for the reviewer:
 ```sh
 callboard probe harvest.1.reviewer
 ```
+
+<!-- fixes -->
+- **A line says `waiting:` instead of `started`, and there is no `open it:` line.** The agent has not started. The line says what it waits for, such as memory. Callboard starts it by itself when it can. If it waits for `tmux`, see step 7.
+<!-- end -->
 
 Only answer questions there. If you type something else to an agent, Callboard stops sending it work until you run `callboard release` with its ID, such as `callboard release harvest.1.author`.
 
