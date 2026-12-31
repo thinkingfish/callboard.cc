@@ -53,7 +53,7 @@ One page per guide. At the top, a few questions and name fields. Below, the numb
 3. **Check that it worked**: a command that changes nothing, and what it should print.
 4. The likely wrong results, each of which opens to its fix.
 
-Pictures of one step of each guide, from a throwaway prototype: [guide 1](setup-guides/guide-1-step.png), [guide 1 on a phone, dark](setup-guides/guide-1-phone-dark.png), [guide 2](setup-guides/guide-2-step.png). They show the form of a step, on its own; the guide has all of its steps on one page. The guide 2 picture is numbered 9 and shows one direction only. The step is now 7, and checks both.
+Pictures of one step of each guide, from a throwaway prototype: [guide 1](setup-guides/guide-1-step.png), [guide 1 on a phone, dark](setup-guides/guide-1-phone-dark.png), [guide 2](setup-guides/guide-2-step.png). They show the form of a step, on its own; the guide has all of its steps on one page. The guide 2 picture shows the first of its checks, with simplified path fields.
 
 ### Scripts
 
