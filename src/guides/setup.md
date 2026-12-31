@@ -114,7 +114,7 @@ You should see `codex-cli`.
 <!-- end -->
 
 <!-- if: lane=on -->
-If you want file isolation, you also need bubblewrap:
+If you want file isolation, you also need bubblewrap, the program that keeps an agent away from your files:
 
 ```sh
 bwrap --version
@@ -168,8 +168,8 @@ Callboard uses the sign-in that each agent already has on this machine.
 cd "$HOME" && claude
 ```
 
-1. Answer its first questions, and sign in if it asks. If it asks whether you trust the folder, choose yes. **The arrow starts on "No, exit"**, so press the down arrow before Enter.
-2. Type `/config` and press Enter. Type `/`, then `prompt`, to find **Prompt suggestions**. Move to it with the down arrow, press Space until it says `off`, and press Escape. **Do not skip this**: Callboard takes a suggestion in the input box for something you typed, and then waits for you.
+1. The first time, it asks about colors, shows a security note, and asks you to sign in. If it asks whether you trust the folder, choose yes. **The arrow starts on "No, exit"**, so press the down arrow before Enter.
+2. Type `/config` and press Enter. Type `prompt` to find **Prompt suggestions**. Move to it with the down arrow, press Space until it says `off`, and press Escape. **Do not skip this**: Callboard takes a suggestion in the input box for something you typed, and then waits for you.
 3. Type `/exit`.
 <!-- end -->
 
@@ -295,8 +295,8 @@ cat "$(git rev-parse --git-common-dir)/review-feedback/VERSION"
 You should see `review bridge installed at …` and then `4`.
 
 <!-- fixes -->
-- **Git asks who you are.** Run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`, then run the `git commit` line and the one after it again.
-- **GitHub says the name exists already.** You have a repository with the folder's name. Choose another folder name above, and start this step again.
+- **Git asks who you are.** Run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`, then run the commands of this step again from the one that failed.
+- **GitHub says the name exists already.** You have a repository with the folder's name. If you are making a practice repository, choose another folder name above, and start this step again.
 - **The push asks for a password or is refused.** Run `gh auth setup-git` and try again. In your own repository, check with `git remote -v` that `origin` is a repository you may push to.
 <!-- end -->
 
@@ -373,7 +373,7 @@ You should see `Launch plan for harvest.1`, with an `AUTHOR` and a `REVIEWER`, a
 callboard start harvest.1
 ```
 
-It prints one line for the author and one for the reviewer, each with the word `started`. Each agent now runs in a window of its own, inside `tmux`, and works in a copy of the repository of its own, under `.callboard-worktrees` in the repository's folder. Git ignores that folder. Callboard never answers an agent's question about permission. You do. Within a minute, look at each agent once. This prints how to open the author's window:
+It prints one line for the author and one for the reviewer, each with the word `started`. Each agent now runs in a window of its own, inside `tmux`, and works in a copy of the repository of its own, under `.callboard-worktrees` in the repository's folder. Git ignores that folder. An agent's own settings decide what it may do without asking. Claude Code may edit and commit without a question. When an agent does ask, Callboard never answers for you. Within a minute, look at each agent once. This prints how to open the author's window:
 
 <!-- by hand: needs a running agent -->
 ```sh
@@ -405,9 +405,9 @@ callboard status harvest.1
 callboard attention --workspace orchard
 ```
 
-In `callboard status`, the line **Next** says whose turn it is. `callboard attention` lists what needs you. For this small change, expect a few minutes, and one or more of these:
+In `callboard status`, the line **Next** says which agent's turn it is. An agent whose turn it is may still be waiting for you, so look at `callboard attention` too: it lists what needs you. For this small change, expect a few minutes, and one or more of these:
 
-- **[permission]**: an agent wants to run a command. Open its window with the command shown, read the command, and answer. The reviewer may ask before it runs `git checkout` or `git review-note`. Both are part of the review.
+- **[permission]**: an agent wants to run a command. Open its window with the command shown, read the command, and answer. Codex may ask several times in one review. `git checkout` and `git review-note` are part of the review, and it may ask to run them outside its sandbox. It may also want to search your folders for a file. If you are not sure about a command, say no: the agent then looks for another way, or asks.
 - **[decision]**: an agent has a question. Answer with its number, such as `callboard answer Q1 "Yes, use the short form."`
 
 **Do not run a command listed under Housekeeping** unless you know the folder it names. Those lines are about old temporary folders on your machine, of other programs too, and `callboard cleanup temp` deletes the folder.
@@ -437,7 +437,7 @@ callboard ack harvest.1
 callboard attention --workspace orchard
 ```
 
-Under **PR bodies to approve** you find a question with a number, such as `Q1`, the title, and a file with the text. Read the file. **Approving it pushes the branch and opens the pull request on GitHub**, with your GitHub sign-in:
+Under **PR bodies to approve** you find a question with a number, such as `Q1`, the title, and a file with the text. Read the file. **Approving it pushes the branch and opens the pull request on GitHub**, with your GitHub sign-in. If the agents change the work later, Callboard also pushes that, each time its review is done:
 
 <!-- by hand: opens a pull request -->
 ```sh
@@ -450,7 +450,7 @@ To have the text changed instead, run `callboard answer Q1 --comment "What to ch
 
 `callboard status harvest.1` now shows a line **PR** with a link. Open it, look at the change once more, and merge it on GitHub.
 
-Callboard looks at GitHub every two minutes. When it sees the merge, it ends both agents and removes their working folders. Check:
+Callboard looks at GitHub every two minutes. When it sees the merge, it ends both agents and removes their working folders. That can take five minutes. Until then, `callboard attention` may list the task as **[merged]**, and you need not do anything. Check:
 
 <!-- by hand: needs a merged pull request -->
 ```sh
@@ -467,7 +467,7 @@ You should see a line that starts with **Closed**. **You are done**: one agent w
 
 - **Give it real work.** Add a task as in step 8, with a brief of your own.
 - **See everything in a browser.** Run `callboard console --workspace orchard` and open the address it prints.
-- **Get a second opinion on each change.** Turn the advisor on with `callboard pref set --workspace orchard advisor on`. It uses Codex. If you have only Claude Code, first run `callboard pref set --workspace orchard advisor.harness claude`.
+- **Get a second opinion on each change.** Turn the advisor on with `callboard pref set --workspace orchard advisor on`. It uses Codex. If you have only Claude Code, first run `callboard pref set --workspace orchard advisor.harness claude`, which has Claude Code do it.
 - **Update Callboard.** Stop the watcher with Ctrl+C, run `git -C "$HOME/callboard" switch main` and `git -C "$HOME/callboard" pull`, and start it again.
 - **Read more.** The [user guide](https://github.com/thinkingfish/callboard/blob/7abde91a8c9bcf18e95edcadc56e17ea3906724c/docs/guide/README.md) covers each part in depth.
 - **Stop for the day.** Press Ctrl+C in the watcher's terminal. Agents that are still open stay open. To end a task's agents and keep its work, run `callboard park harvest.1`, and later `callboard resume harvest.1`.
