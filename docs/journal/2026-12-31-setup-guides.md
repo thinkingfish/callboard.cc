@@ -248,7 +248,7 @@ The prototype, in headless Chromium: choices switched by CSS; the policy blocked
 
 The built page, in headless Chromium: no sideways scroll at 1100, 390 and 320 px; text contrast of at least 4.5:1 in both themes; every control reached with Tab, answers changed with the arrow keys, and Copy and the fixes opened with Enter; names filled in, and 11 unsafe names and paths refused; answers kept over a reload and forgotten on request; a connection, another site's image and an inline script blocked; and, with scripts off, answers still choosing the steps.
 
-The new checks fail when they should: eight changes to the site (a script elsewhere, a second script, a weaker or late policy, an inline style, a script that sends, differing name rules, a missing style rule), another commit in the front matter, which the build refuses, and two to the guide (a wrong result, a wrong command).
+The new checks fail when they should: nine changes to the site (a script elsewhere, a second script, a weaker policy, a late policy, an inline style, a script that sends, differing name rules, a missing style rule, another commit in the front matter) and two to the guide (a wrong result, a wrong command).
 
 ## Outcome
 
