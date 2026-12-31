@@ -131,7 +131,7 @@ The first task runs with the advisor off, so that a newcomer pays for two sessio
 
 ### Guide 2: Start a new workspace
 
-Questions: the same accounts or others? A lane or not? A lead session or not? Names: both workspaces, both repositories, the lead.
+Questions: its own logins, or the first workspace's? A lane or not? A lead session or not? Names: both workspaces, both repositories, the lead.
 
 1. **Is it worth it?** When another initiative in the same workspace is enough. What workspaces share and what they do not:
 
@@ -142,25 +142,36 @@ Questions: the same accounts or others? A lane or not? A lead session or not? Na
    | Your files, unless a lane is on | Agent logins, if you bind other profiles |
 
 2. Compare your Callboard version with the guide's. Then **choose a name that is not taken**: `callboard workspace list` must not show it. `callboard workspace set` with a name in use replaces that workspace's logins without asking. The guide says so beside the command, for readers whose scripts are off.
-3. Choose where the new logins will live. **If you use lanes, check this before you sign in:**
-   - Create the empty profile folders.
-   - Turn on the first workspace's lane, and read all of `callboard lanes show` for it. None of its folders may contain a new profile or the new repository, or lie inside one.
-   - Confirm it: list a new profile folder from your own shell, then through the first workspace's lane, which must not find it.
+3. **With its own logins:** create the empty profile folders. With shared logins there is nothing to create.
+
+   **If you use lanes, check the folders before you sign in:**
+   - Turn on the first workspace's lane, and read all of `callboard lanes show` for it. None of its folders may contain the new repository or a new profile, or lie inside one.
+   - With its own logins, confirm it: list each new profile folder from your own shell, then through the first workspace's lane, which must not find it.
    - If they overlap, choose another folder and check again.
    - Restart the first workspace's running sessions, its advisors included. They keep the access they started with.
-4. Sign in to the new profiles, and bind them. If you keep the same accounts and profiles, the guide says what follows: both workspaces share the logins, history and settings stored there, with or without lanes.
+4. With its own logins, sign in to the new profiles, and bind them. With shared logins, bind the first workspace's profiles. The guide says what follows: both workspaces read and change the logins, history and settings stored there, even with lanes on. A reader who does not want that goes back and chooses separate logins.
 5. Turn on the new workspace's lane.
 6. Add an initiative and its repositories. In each repository, install the review bridge and check its version. For public repositories, list the names to keep private.
 7. **Check that the two stay apart**, before any agent starts.
 8. Open the new workspace's console, and tell the two apart by name and color.
 9. Optional: start a lead session, and grant it chosen actions. What it may never do. You start it in your own shell, so it is outside the lane and can read every file you can: step 7 says nothing about it.
 
-Step 7 runs after the repositories are added, because each one adds folders to its workspace's lane. It checks both directions: the new workspace against the first one's repository and profiles, and the first against the new one's. It reads the whole of `lanes show` for both, warnings included, and repeats after a repository is added later.
+Step 7 runs after the repositories are added, because each one adds folders to its workspace's lane. It checks both directions, and what the reader should see depends on their answer about logins:
 
-Four obvious checks can pass wrongly, and the guide guards against each:
+| Folder, seen from the other workspace's lane | Its own logins | Shared logins |
+| --- | --- | --- |
+| Repository | Hidden | Hidden |
+| Profile | Hidden | **Visible in both, as chosen**: `lanes show` warns that the profile is also the other workspace's |
+
+With shared logins, the page says that the repositories are apart and the logins are not. The command check runs guide 2 for both answers, each with and without a lane. A workspace that shares one agent's login and not the other's is not a choice in the guide. Step 7 says to read the table once for each agent.
+
+Step 7 also reads the whole of `lanes show` for both, warnings included, and repeats after a repository is added later.
+
+Five obvious checks can pass wrongly, and the guide guards against each:
 
 - `callboard lanes run` isolates the command it runs even when the workspace's lane is off. The reader confirms "lane on" first.
 - A mistyped path also gives "No such file or directory". The reader lists the folder from their own shell first.
+- A `--cwd` that exists but is outside the workspace's lane stops the check before it runs, with the same words. The reader lists the workspace's own repository in the same command, and must see its files.
 - One hidden repository says nothing about the logins, or about the other direction. The reader checks each.
 - No warning in `lanes show` does not mean no overlap. Callboard did not warn about a profile folder inside another workspace's repository. The reader compares the folders.
 
@@ -175,7 +186,7 @@ The first PR is large already, and guide 2 needs its own trials. Guide 1 comes f
 
 ## Trials
 
-Each trial gives a fresh agent only the guide's address and a scratch home: its own `HOME`, Callboard home and tmux server, and scratch repositories. It has no access to this entry or to Callboard's guide. It reports each step where it stopped or guessed. Guide 1 gets one trial with two agents and one with a single agent. Guide 2 gets one with lanes and one without. Its home already holds a workspace with the name the reader is told they would like, to see that they notice and that its logins stay as they were. One trial of each guide reads the page with scripts off.
+Each trial gives a fresh agent only the guide's address and a scratch home: its own `HOME`, Callboard home and tmux server, and scratch repositories. It has no access to this entry or to Callboard's guide. It reports each step where it stopped or guessed. Guide 1 gets one trial with two agents and one with a single agent. Guide 2 gets three: a lane with its own logins, a lane with shared logins, and no lane. Its home already holds a workspace with the name the reader is told they would like, to see that they notice and that its logins stay as they were. One trial of each guide reads the page with scripts off.
 
 The trials need two things from the developer:
 
@@ -193,6 +204,8 @@ At callboard@7abde91, in a scratch home with no account and no agent session:
 - One agent in both roles: `callboard template set claude-pair --author claude --reviewer claude` and the same for Codex each gave a plan that was not blocked. The default pair was blocked with "has no codex profile binding". No session was started, so that such a pair finishes a review is not yet known.
 - `callboard workspace set` saved folders that do not exist, without a warning. With a name in use, it replaced that workspace's Claude Code folder and printed the same "saved".
 - `callboard workspace set ~/team` made a workspace named with the full path.
+- With both workspaces bound to the same profiles and both lanes on, each lane listed the shared folder, and `lanes show` warned that it is also the other workspace's. A separate profile was hidden.
+- `lanes run … -- ls <own repository> <other repository>` listed the first and not the second, from each of two workspaces.
 - With a new profile folder inside the first workspace's repository, the first workspace's lane read a file in it. `callboard lanes show` warned about neither workspace's overlap, though it does warn about a profile bound to both.
 - In a new repository without the review bridge, `task add` and `plan` only warned.
 
