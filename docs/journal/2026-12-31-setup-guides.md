@@ -6,7 +6,7 @@ updated: 2026-12-31
 
 # Interactive setup guides
 
-This entry is a plan. No guide page exists yet.
+The plan below was agreed on 2026-12-31. The first guide is built; see [Implementation](#implementation) and [Trials](#trials). The second guide is a task of its own.
 
 ## Goal
 
@@ -34,6 +34,8 @@ If readers with scripts off cannot finish, the design is wrong, not just the wor
 The site only. Gaps in Callboard's own guide go to its docs writer as ideas. The guides do not mention the built-in setup lead that Callboard plans. No hosting, domain or Cloudflare setting changes.
 
 ## Decisions for the developer
+
+The developer agreed to all four recommendations on 2026-12-31, and allowed the trials to use the accounts they already have in place of separate sign-ins.
 
 | | Recommendation | Other choice |
 | --- | --- | --- |
@@ -184,6 +186,19 @@ Without a lane, the guide says that sessions can read each other's files, and cl
 
 The first PR is large already, and guide 2 needs its own trials. Guide 1 comes first because guide 2 links to it.
 
+## Implementation
+
+What was built for guide 1, and where it differs from the plan:
+
+- `src/guides/setup.md` is the one source. `src/lib/guides.ts` reads it for the page and for the command check, so what a reader copies is what ran.
+- `src/pages/guides/[guide].astro`, `src/styles/guide.css` and `public/guide.js` make the page. The content policy is in `src/lib/site.ts`, and `scripts/check-dist.mjs` holds its own copy.
+- `scripts/check-guides.mjs` runs the commands. `.github/workflows/guides.yml` runs it on pull requests that touch the guides, and every Monday against Callboard's `main`.
+- **The commit is pinned in the guide**, not in `site.ts`, because the reader's own commands name it. The build fails if the text and the front matter disagree.
+- **A third question**, practice repository or your own. A newcomer should not need to risk a real repository.
+- **No `npm install`.** Callboard has no dependencies at run time, so the step was not needed.
+- **One new development dependency**, `yaml` 2.9.1, to read a guide's front matter in scripts. It was in the lockfile already.
+- **Astro settings.** Style sheets are never written into the page and code is not colored, because the policy refuses inline styles.
+
 ## Trials
 
 Each trial gives a fresh agent only the guide's address and a scratch home: its own `HOME`, Callboard home and tmux server, and scratch repositories. It has no access to this entry or to Callboard's guide. It reports each step where it stopped or guessed. Guide 1 gets one trial with two agents and one with a single agent. Guide 2 gets three: a lane with its own logins, a lane with shared logins, and no lane. Its home already holds a workspace with the name the reader is told they would like, to see that they notice and that its logins stay as they were. One trial of each guide reads the page with scripts off.
@@ -194,6 +209,26 @@ The trials need two things from the developer:
 - one private scratch repository on GitHub, and permission for the trials to push to it and merge there.
 
 An agent reading a page is not a person at a keyboard. Keyboard use, phone width and both themes are checked in a browser as well.
+
+### Results for guide 1
+
+Each reader was a fresh agent that saw only the guide.
+
+| | Reader 1 | Reader 2 | Reader 3 |
+| --- | --- | --- | --- |
+| Read | The page, scripts off | The page, scripts off | The Markdown copy |
+| Setup | Both agents, own repository, no isolation | The same | Claude Code only, own repository, isolation on |
+| Reached | Step 9 of 12 | **The end**: merged and closed | **The end**: merged and closed |
+
+**Reader 1** stopped because no agent started. The sandbox was at fault: it shared the kernel's list of sockets with the machine, so Callboard saw another tmux server at its own path. The same start on a clean setup, with no tmux running and a path of its own, worked. The guide now says what to do when tmux does not answer or an agent waits.
+
+**Reader 2** met one instruction that failed: a `/` before the search in Claude Code's settings. It guessed about an empty-clone warning, which came from the test's local copy of Callboard, and had not expected so many questions from Codex, or that approval covers later pushes. All but the clone warning led to a change.
+
+**Reader 3** guessed that two isolation messages were harmless. It found that the guide understated what an isolated agent can do to the main sign-in folder, and did not mention the private-name check or the plan's very long lines. All led to a change. These last edits have had no reader of their own; the command check ran the one command they add.
+
+What no reader did: make the practice repository, because the developer allowed one repository and the trials reused it. I ran those commands myself, against GitHub, to make it. No reader used Codex alone; the command check runs its commands up to the plan, and no session was started.
+
+Before the trials I took two tasks from start to merge myself. One of them got stuck: Claude Code showed a suggestion in its input box, and Callboard took it for typed text, so the task could not close. The guide has the reader turn suggestions off. That, the name "Yao" in everyone's status, and an offer to delete other programs' temporary folders went to the developer's ideas.
 
 ## Evidence
 
@@ -209,13 +244,18 @@ At callboard@7abde91, in a scratch home with no account and no agent session:
 - With a new profile folder inside the first workspace's repository, the first workspace's lane read a file in it. `callboard lanes show` warned about neither workspace's overlap, though it does warn about a profile bound to both.
 - In a new repository without the review bridge, `task add` and `plan` only warned.
 
-The prototype, in headless Chromium: choices switched by CSS; the policy blocked a `fetch` and an image from another site; a name with `;` was refused; and no page scrolled sideways at 390 px. Not tested yet: Firefox, Safari, keyboard use, and the policy on the live host.
+The prototype, in headless Chromium: choices switched by CSS; the policy blocked a `fetch` and an image from another site; a name with `;` was refused; and no page scrolled sideways at 390 px. Not tested yet: Firefox, Safari, and the policy on the live host.
+
+The built page, in headless Chromium: no sideways scroll at 1100, 390 and 320 px; text contrast of at least 4.5:1 in both themes; every control reached with Tab, answers changed with the arrow keys, and Copy and the fixes opened with Enter; names filled in, and 11 unsafe names and paths refused; answers kept over a reload and forgotten on request; a connection, another site's image and an inline script blocked; and, with scripts off, answers still choosing the steps.
+
+The new checks fail when they should: eight changes to the site (a script elsewhere, a second script, a weaker or late policy, an inline style, a script that sends, differing name rules, a missing style rule), another commit in the front matter, which the build refuses, and two to the guide (a wrong result, a wrong command).
 
 ## Outcome
 
-Open. Waiting for the plan's review, then for the developer's four decisions.
+Guide 1 is built and tried, and waits for review and the merge. Close this entry when it is live. Guide 2 follows as a task of its own, and starts from the plan above.
 
 ## Appendix: Skills Invoked
 
 - `engineering-journal`: this entry and the light index.
 - `technical-prose`: word choice in this entry.
+- `receiving-code-review`: the answers to the plan's review.

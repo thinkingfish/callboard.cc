@@ -64,7 +64,7 @@ Ask for these names too, and replace the examples with them everywhere, in comma
 
 A name takes lowercase letters, digits and `-`, and starts with a letter.
 
-**Leave these to the developer:** signing in, answering an agent's permission question, answering Callboard's questions, approving the pull request text, and merging. Stop and ask at each. Run Callboard's commands in a terminal of the developer's, not in a session that Callboard started.
+**Leave these to the developer:** signing in and changing an agent's settings (step 4), saying that a folder is trusted, answering an agent's permission question, answering Callboard's questions, reading the change and running `callboard ack`, approving the pull request text, and merging. Stop and ask at each. If you cannot type in the developer's terminals, give them the commands of steps 7 and 9 to run there: the watcher must keep running after you are done.
 <!-- end -->
 
 ## 1. Decide if it fits
@@ -257,7 +257,9 @@ You should see `Workspace orchard: lane on.` and a list of every folder that the
 
 If a line says `BLOCKED`, it also says what to fix.
 
-It warns that this workspace uses your main agent sign-in, the one you use outside Callboard too. That is expected here. The agents can read the history of your other sessions that is stored with it.
+Lines that say `missing: not bound` are folders you do not have. That is fine.
+
+Take one warning seriously: this workspace uses your **main agent sign-in folder**, the one you use outside Callboard too. Even with isolation, its agents can read the history of your other sessions there, and **change the settings and hooks that those sessions then run**. For this small task you may accept that. For work you want kept apart, give the workspace a sign-in folder of its own: see step 3 of [Sign in and bind workspace profiles](https://github.com/thinkingfish/callboard/blob/7abde91a8c9bcf18e95edcadc56e17ea3906724c/docs/guide/accounts.md#steps).
 <!-- end -->
 
 ## 6. Prepare the repository
@@ -359,6 +361,14 @@ callboard plan harvest.1
 
 You should see `Launch plan for harvest.1`, with an `AUTHOR` and a `REVIEWER`, and the agent that each will use.
 
+<!-- if: lane=on -->
+With file isolation, the plan has two very long lines that push the rest off the screen. This shows the parts that matter:
+
+```sh
+callboard plan harvest.1 | grep -E 'Launch plan|AUTHOR|REVIEWER|harness  |BLOCKED'
+```
+<!-- end -->
+
 <!-- fixes -->
 - **A line says `BLOCKED`.** It says why. If a sign-in folder is missing, correct it with `callboard workspace set`, then run `callboard plan harvest.1` again.
 - **It warns that there is no review bridge.** Do the last part of step 6 in this repository.
@@ -381,6 +391,8 @@ callboard probe harvest.1.author
 ```
 
 Copy the command after `open it:` and run it. If the agent asks whether you trust the repository, choose yes. **In Claude Code the arrow starts on "No, exit"**, so press the down arrow before Enter. To leave the window and keep the agent running, press Ctrl+B and then D.
+
+While an agent waits for your answer, the watcher may say that its launch is `unconfirmed`. That clears once you answer.
 
 Do the same for the reviewer:
 
@@ -443,6 +455,10 @@ Under **PR bodies to approve** you find a question with a number, such as `Q1`, 
 ```sh
 callboard answer Q1 --approve
 ```
+
+<!-- if: lane=on -->
+With file isolation, the question may first ask you to run a `callboard private-check` command. It looks in the change for names that you told Callboard to keep private. You have not named any yet, so it says that there is nothing to check.
+<!-- end -->
 
 To have the text changed instead, run `callboard answer Q1 --comment "What to change"`.
 
