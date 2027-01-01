@@ -480,7 +480,7 @@ In `callboard status`, the line **Next** says which agent's turn it is. An agent
   - looking for a file called `SKILL.md`. These hold instructions that Callboard mentions and that you may not have. The agent goes on without them.
 
   Answer with a plain **Yes**, not with the choice that stops it from asking again, so that you see each command. One question can hold several commands: say yes only if all of them are fine. If you are not sure, say no, and the agent looks for another way or asks.
-- **[decision]**: an agent has a question. Answer with its number, such as `callboard answer Q1 "Yes, use the short form."`
+- **[decision]**: an agent has a question. Each question has a number, such as `Q3`. Answer with the number shown beside this task, in place of `QNUMBER`: `callboard answer QNUMBER "Yes, use the short form."`
 
 **Do not run a command listed under Housekeeping** unless you know the folder it names. Those lines are about old temporary folders on your machine, of other programs too, and `callboard cleanup temp` deletes the folder.
 
@@ -517,18 +517,20 @@ Meanwhile, the author writes the text of the pull request, and asks you to appro
 callboard attention --workspace orchard
 ```
 
-Under **PR bodies to approve** you find a question with a number, such as `Q1`, the title, and a file with the text. Read the file. **Approving it pushes the branch and opens the pull request on GitHub**, with your GitHub sign-in. If the agents change the work later, Callboard also pushes that, each time its review is done:
+Under **PR bodies to approve**, find the entry for `harvest.1`. It has a question number, such as `Q3`, the title, and a file with the text. Read the file. **Approving it pushes the branch and opens the pull request on GitHub**, with your GitHub sign-in. If the agents change the work later, Callboard also pushes that, each time its review is done.
+
+Put the number from that entry in place of `QNUMBER`. All your workspaces share these numbers, so another one could approve other work:
 
 <!-- by hand: opens a pull request -->
 ```sh
-callboard answer Q1 --approve
+callboard answer QNUMBER --approve
 ```
 
 <!-- if: lane=on -->
 With file isolation, the question may first ask you to run a `callboard private-check` command. It looks in the change for names that you told Callboard to keep private. You have not named any yet, so it says that there is nothing to check.
 <!-- end -->
 
-To have the text changed instead, run `callboard answer Q1 --comment "What to change"`.
+To have the text changed instead, run `callboard answer QNUMBER --comment "What to change"`, with the same number.
 
 ## 12. Merge it
 

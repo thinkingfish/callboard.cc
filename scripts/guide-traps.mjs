@@ -82,6 +82,16 @@ export const TRAPS = {
       },
     },
     {
+      what: 'a question of another task is open, and the reader copies an answer as it stands',
+      async run(t) {
+        // Callboard finds a question by its number alone, in any workspace. So no command may name a real one.
+        t.expect(!/callboard answer(ed)? Q\d/.test(t.body), 'a command names a real question');
+        const answers = t.commands.filter((c) => /callboard answer/.test(c.text)).map((c) => c.text);
+        const [, ...blocks] = await t.blocks([...inStep(t.commands, 3).slice(0, 1), ...answers]);
+        t.expect(blocks.length > 0 && blocks.every((b) => b?.failed.length && /expected Q<number>/.test(b.output)), `Callboard took the placeholder:\n${blocks.map((b) => b?.output).join('')}`);
+      },
+    },
+    {
       what: 'there is a ~/callboard already',
       async run(t) {
         const state = checkout(join(t.h, 'callboard'), t.env), before = state();

@@ -123,7 +123,7 @@ async function spring(guide, trap, commit) {
   const place = home(dir, names);
   const problems = [];
   await trap.run({
-    dir, ...place,
+    dir, ...place, body: guide.body,
     commands: commandsFor(guide, answers, names, commit),
     own: () => ownRepository(dir, place),
     blocks: (texts, options) => runBlocks(place, texts, options),
