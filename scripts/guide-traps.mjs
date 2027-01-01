@@ -74,6 +74,14 @@ export const TRAPS = {
       },
     },
     {
+      what: 'the reader copies the command that shows the change, and has not read it yet',
+      async run(t) {
+        const diff = t.commands.filter((c) => /^git diff /m.test(c.text)), ack = t.commands.filter((c) => /callboard ack/.test(c.text));
+        t.expect(diff.length === 1 && diff[0].text.trim().split('\n').length === 1, 'the block with git diff does more than show the change');
+        t.expect(ack.length === 1 && ack[0].text.trim() === 'callboard ack harvest.1', 'callboard ack is not in a block of its own');
+      },
+    },
+    {
       what: 'there is a ~/callboard already',
       async run(t) {
         const state = checkout(join(t.h, 'callboard'), t.env), before = state();

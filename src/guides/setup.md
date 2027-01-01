@@ -70,7 +70,7 @@ Ask for these names too, and replace the examples with them everywhere, in comma
 
 A name takes lowercase letters, digits and `-`, and starts with a letter.
 
-**Leave these to the developer:** signing in and changing an agent's settings (step 4), saying that a folder is trusted, answering an agent's permission question, answering Callboard's questions, reading the change and running `callboard ack`, approving the pull request text, and merging. Stop and ask at each. If you cannot type in the developer's terminals, give them the commands of steps 7 and 9 to run there: the watcher must keep running after you are done.
+**Leave these to the developer:** signing in and changing an agent's settings (step 4), saying that a folder is trusted, deciding that the repository is trusted before you run `callboard start` (step 9), answering an agent's permission question, answering Callboard's questions, reading the change and running `callboard ack`, approving the pull request text, and merging. Stop and ask at each. If you cannot type in the developer's terminals, give them the commands of steps 7 and 9 to run there: the watcher must keep running after you are done.
 <!-- end -->
 
 ## 1. Decide if it fits
@@ -420,6 +420,18 @@ You should see `repository` and `worktree` at the end of some lines. Read the fo
 
 ## 9. Start it, and let the agents in
 
+**Decide first if you trust this repository.** It can carry settings and commands of its own, which an agent may use as soon as it starts.
+
+<!-- if: agents=both|codex -->
+Codex does not ask you about this. **Running `callboard start` is your yes**: Callboard then tells Codex to trust the repository.
+<!-- end -->
+
+<!-- if: agents=both|claude -->
+Claude Code asks you again in its own window.
+<!-- end -->
+
+If you do not know what is in the repository, do not start. Use a practice repository instead. An agent that runs this guide for you must stop here and get your answer for this repository.
+
 <!-- by hand: starts agents -->
 ```sh
 callboard start harvest.1
@@ -432,7 +444,7 @@ It prints one line for the author and one for the reviewer, each with the word `
 callboard probe harvest.1.author
 ```
 
-Copy the command after `open it:` and run it. Claude Code asks whether you trust the folder. Check that it is the repository of this task. A repository can carry settings and commands that the agent then runs, so choose yes only if you know what is in it. **The arrow starts on "No, exit"**, so press the down arrow before Enter. Codex may not ask this: Callboard tells it to trust the repository of a task that you start. Either agent may already be asking to run a command: step 10 says how to answer. To leave the window and keep the agent running, press Ctrl+B and then D.
+Copy the command after `open it:` and run it. Claude Code asks whether you trust the folder. Check that it is the repository of this task, and choose yes if you trust it. **The arrow starts on "No, exit"**, so press the down arrow before Enter. Either agent may already be asking to run a command: step 10 says how to answer. To leave the window and keep the agent running, press Ctrl+B and then D.
 
 While an agent waits for your answer, the watcher may say that its launch is `unconfirmed`. That clears once you answer.
 
@@ -487,10 +499,18 @@ Read what changed. `callboard status harvest.1` shows the name of the task's bra
 <!-- by hand: needs a finished review -->
 ```sh
 git diff origin/main...BRANCH
+```
+
+You see the lines that were added and removed. If they fill the screen, press Q when you are done. Check that they are what the brief asked for, and nothing else. If Git prints an error or nothing at all, the branch name is wrong: correct it and run it again.
+
+**Only after you have read the change**, tell Callboard so:
+
+<!-- by hand: needs a finished review -->
+```sh
 callboard ack harvest.1
 ```
 
-`ack` tells Callboard that you have read it. Meanwhile, the author writes the text of the pull request, and asks you to approve it. Run this until the question is there. If it shows **[permission]** first, the author is waiting for you: answer it as in step 10.
+Meanwhile, the author writes the text of the pull request, and asks you to approve it. Run this until the question is there. If it shows **[permission]** first, the author is waiting for you: answer it as in step 10.
 
 <!-- by hand: needs a finished review -->
 ```sh
