@@ -4,6 +4,7 @@
 // tmux server, and repositories. Agents and GitHub are stand-ins that only
 // answer what the guides ask them, so it needs no account. Commands marked
 // "by hand" in a guide are not run: it checks that callboard help still names them.
+// Then it sets the traps of guide-traps.mjs: homes in which a command must stop.
 //
 //   node scripts/check-guides.mjs                   at the commit each guide names
 //   node scripts/check-guides.mjs --callboard main  at another one: does a guide still hold?
@@ -15,6 +16,8 @@ import { join, resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { fillNames, guideCommands, seen } from '../src/lib/guides.ts';
 import { parseGuide } from './guide-file.mjs';
+import { blocksScript, helpProblem, readBlocks } from './guide-run.mjs';
+import { TRAPS } from './guide-traps.mjs';
 
 const { values: opts } = parseArgs({ options: { callboard: { type: 'string' }, source: { type: 'string' } } });
 const work = mkdtempSync(join(tmpdir(), 'callboard-guides-'));
@@ -23,10 +26,17 @@ for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1));
 const PUBLIC = 'https://github.com/thinkingfish/callboard.git';
 const mirror = join(work, 'callboard.git');
 execFileSync('git', ['clone', '--quiet', '--mirror', opts.source ? resolve(opts.source) : PUBLIC, mirror], { stdio: 'inherit' });
+/** The whole commit ID of a branch or commit, or what was given if there is none: then the guide's checkout fails. */
+function commitOf(ref) {
+  for (const name of [`refs/heads/${ref}`, ref]) {
+    try { return execFileSync('git', ['-C', mirror, 'rev-parse', '--verify', '--quiet', `${name}^{commit}`], { encoding: 'utf8' }).trim(); } catch { /* the next one */ }
+  }
+  return ref;
+}
 
 const combinations = (choices) => choices.reduce((all, c) => all.flatMap((a) => c.options.map((o) => ({ ...a, [c.id]: o.id }))), [{}]);
 
-function home(dir, frontmatter, names) {
+function home(dir, names) {
   const h = join(dir, 'home'), bin = join(dir, 'bin');
   for (const d of [h, bin, join(dir, 'tmux'), join(h, '.claude'), join(h, '.codex')]) mkdirSync(d, { recursive: true, mode: 0o700 });
   const tool = (name, text) => { writeFileSync(join(bin, name), `#!/bin/bash\n${text}\n`); chmodSync(join(bin, name), 0o755); };
@@ -59,55 +69,83 @@ function ownRepository(dir, { env, repo }) {
   git('push', '--quiet', '--set-upstream', 'origin', 'main');
 }
 
-async function run(guide, answers, names, label) {
-  const { frontmatter, body } = guide;
+/** Runs blocks in one shell, as the reader's terminal is: cd and export last. */
+async function runBlocks(place, texts, { cwd = place.h, env = {} } = {}) {
+  const { stdout } = await promisify(execFile)('bash', ['-c', blocksScript(texts)], { env: { ...place.env, ...env }, cwd, timeout: 90_000, maxBuffer: 1 << 26 })
+    .catch((e) => ({ stdout: e.stdout ?? '' }));
+  return readBlocks(stdout, texts);
+}
+
+/** The commands for these answers and names, at the commit under test. */
+function commandsFor({ frontmatter, body }, answers, names, commit) {
+  const swap = (s) => fillNames(s.replaceAll(frontmatter.callboard, commit), frontmatter.names, names);
+  return guideCommands(body, frontmatter.choices, answers).map((c) => ({ ...c, text: swap(c.text), expect: c.expect.map(swap) }));
+}
+
+async function run(guide, answers, names, label, commit) {
+  const { body } = guide;
   const dir = mkdtempSync(join(work, 'run-'));
-  const place = home(dir, frontmatter, names);
+  const place = home(dir, names);
   if (answers.repo === 'own') ownRepository(dir, place);
-  const commands = guideCommands(body, frontmatter.choices, answers).map((c) => {
-    const swap = (s) => fillNames(opts.callboard ? s.replaceAll(frontmatter.callboard, opts.callboard) : s, frontmatter.names, names);
-    return { ...c, text: swap(c.text), expect: c.expect.map(swap) };
-  });
+  const commands = commandsFor(guide, answers, names, commit);
   const ran = commands.filter((c) => !c.byHand);
-  // One shell for them all, as the reader's terminal is: cd and export last.
-  const script = ran.map((c, i) => `echo "@@ ${i}"\n${c.text}\necho "@@ exit $?"`).join('\n');
-  const { stdout } = await promisify(execFile)('bash', ['-c', `exec 2>&1\ncd "$HOME"\n${script}`], { env: place.env, cwd: place.h, timeout: 90_000, maxBuffer: 1 << 26 })
-    .catch((e) => ({ stdout: `${e.stdout ?? ''}\n(the shell ended: ${e.message.split('\n')[0]})` }));
+  const blocks = await runBlocks(place, ran.map((c) => c.text));
   const problems = [];
+  const indent = (s) => s.trim().slice(0, 1500).replaceAll('\n', '\n    ');
   ran.forEach((c, i) => {
-    const part = stdout.split(`@@ ${i}\n`)[1]?.split(/^@@ (?!exit)/m)[0];
     const where = `${guide.name}.md, line ${c.line} of the text (${c.step}), ${label}`;
-    if (part === undefined) return problems.push(`${where}: never ran`);
-    const [output, code] = part.split(/@@ exit (\d+)/);
-    const missing = c.expect.filter((e) => !seen(output, e));
-    if (code !== '0') problems.push(`${where}: exit ${code}\n    ${c.text.replaceAll('\n', '\n    ')}\n  printed:\n    ${output.trim().slice(0, 1500).replaceAll('\n', '\n    ')}`);
-    for (const m of missing) problems.push(`${where}: the guide says to look for ${JSON.stringify(m)}, and\n    ${c.text.replaceAll('\n', '\n    ')}\n  printed:\n    ${output.trim().slice(0, 1500).replaceAll('\n', '\n    ')}`);
+    if (!blocks[i]) return problems.push(`${where}: did not run to its end`);
+    const { output, failed } = blocks[i];
+    for (const f of failed) problems.push(`${where}: exit ${f.code} from\n    ${indent(f.command)}\n  the block printed:\n    ${indent(output)}`);
+    for (const e of c.expect) if (!seen(output, e)) problems.push(`${where}: the guide says to look for ${JSON.stringify(e)}, and\n    ${indent(c.text)}\n  printed:\n    ${indent(output)}`);
   });
-  const callboard = join(place.h, 'callboard', 'bin', 'callboard');
-  if (existsSync(callboard)) {
-    const help = execFileSync(callboard, ['help'], { env: place.env, encoding: 'utf8' });
-    // Commands in the text and those marked by hand: callboard <word> [<word>] and each --flag.
+  const installed = join(place.h, 'callboard');
+  if (existsSync(join(installed, 'bin', 'callboard'))) {
+    const head = execFileSync('git', ['-C', installed, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    if (head !== commit) problems.push(`${guide.name}.md, ${label}: ran at Callboard ${head}, not ${commit}`);
+    const help = execFileSync(join(installed, 'bin', 'callboard'), ['help'], { env: place.env, encoding: 'utf8' });
+    // Commands in the text and those marked by hand.
     const named = [...commands.filter((c) => c.byHand).flatMap((c) => c.text.split('\n')), ...[...body.matchAll(/`(callboard [^`]+)`/g)].map((m) => m[1])];
-    for (const line of new Set(named)) {
-      const m = /^callboard ([a-z-]+)/.exec(line.trim());
-      if (!m || m[1] === 'help') continue;
-      if (!new RegExp(`^  ${m[1]}\\b`, 'm').test(help)) problems.push(`${guide.name}.md: callboard help no longer names "${m[1]}" (${line.trim()})`);
-      for (const [flag] of line.matchAll(/(?<=\s)--[a-z][a-z-]+/g)) if (!help.includes(flag)) problems.push(`${guide.name}.md: callboard help no longer names ${flag} (${line.trim()})`);
+    for (const line of new Set(named.map((l) => l.trim()))) {
+      if (!/^callboard [a-z]/.test(line) || line === 'callboard help') continue;
+      const problem = helpProblem(help, line);
+      if (problem) problems.push(`${guide.name}.md: ${line}: ${problem}`);
     }
   } else problems.push(`${guide.name}.md, ${label}: Callboard was not installed`);
   return { problems, count: ran.length, byHand: commands.length - ran.length };
 }
 
+/** A trap: a home in which some of the guide's commands must stop, and change nothing that was there. */
+async function spring(guide, trap, commit) {
+  const names = Object.fromEntries(guide.frontmatter.names.map((n) => [n.id, n.example]));
+  const answers = { ...Object.fromEntries(guide.frontmatter.choices.map((c) => [c.id, c.options[0].id])), ...trap.answers };
+  const dir = mkdtempSync(join(work, 'trap-'));
+  const place = home(dir, names);
+  const problems = [];
+  await trap.run({
+    dir, ...place,
+    commands: commandsFor(guide, answers, names, commit),
+    own: () => ownRepository(dir, place),
+    blocks: (texts, options) => runBlocks(place, texts, options),
+    wrongPin: () => run(guide, answers, names, 'a commit that does not exist', '0'.repeat(40)),
+    expect: (ok, what) => { if (!ok) problems.push(`${guide.name}.md, trap "${trap.what}": ${what}`); },
+  });
+  return { problems, count: 0, byHand: 0 };
+}
+
 const OTHER = { name: (n) => `my-${n.id}-2`, path: () => '~/src/some_thing.app' };
 const jobs = [];
+let traps = 0;
 for (const file of readdirSync('src/guides').filter((f) => f.endsWith('.md')).sort()) {
   const guide = { name: file.slice(0, -3), ...parseGuide(readFileSync(join('src/guides', file), 'utf8')) };
   const { names, choices } = guide.frontmatter;
   const example = Object.fromEntries(names.map((n) => [n.id, n.example]));
   const other = Object.fromEntries(names.map((n) => [n.id, OTHER[n.kind](n)]));
+  const commit = commitOf(opts.callboard ?? guide.frontmatter.callboard);
   for (const answers of combinations(choices)) for (const [values, whose] of [[example, 'example names'], [other, 'other names']]) {
-    jobs.push(() => run(guide, answers, values, `${Object.entries(answers).map((a) => a.join('=')).join(' ')}, ${whose}`));
+    jobs.push(() => run(guide, answers, values, `${Object.entries(answers).map((a) => a.join('=')).join(' ')}, ${whose}`, commit));
   }
+  for (const trap of TRAPS[guide.name] ?? []) { traps++; jobs.push(() => spring(guide, trap, commit)); }
 }
 const results = [];
 const queue = [...jobs];
@@ -117,5 +155,5 @@ await Promise.all(Array.from({ length: Math.min(6, Math.max(1, availableParallel
 const problems = [...new Set(results.flatMap((r) => r.problems))];
 for (const p of problems) console.error(`✗ ${p}\n`);
 const total = results.reduce((n, r) => n + r.count, 0);
-console.log(`${results.length} runs of ${total} command blocks, at Callboard ${opts.callboard ?? "commits the guides name"}: ${problems.length ? `${problems.length} problems` : 'each printed what its guide says'}. Up to ${Math.max(...results.map((r) => r.byHand))} blocks in a run are by hand, and were only looked up in callboard help.`);
+console.log(`${results.length - traps} runs of ${total} command blocks, at Callboard ${opts.callboard ?? "commits the guides name"}: ${problems.length ? `${problems.length} problems` : 'each printed what its guide says'}. Up to ${Math.max(...results.map((r) => r.byHand))} blocks in a run are by hand, and were only looked up in callboard help. ${traps} traps: ${problems.length ? 'see above' : 'each command stopped where it must'}.`);
 process.exitCode = problems.length ? 1 : 0;

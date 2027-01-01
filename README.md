@@ -68,7 +68,7 @@ GitHub Actions (`.github/workflows/check.yml`) runs `pnpm run check` on each pul
 
 ### The guides' commands
 
-`pnpm check:guides` runs the commands of each guide in `src/guides/` as a reader would copy them, once for each combination of answers, and looks for what the guide says the reader should see. It works in temporary homes, with stand-ins for the agents and GitHub, and needs no account. It needs Git, tmux and bubblewrap, and gets Callboard from GitHub. To use a clone you have, add `--source <path>`.
+`pnpm check:guides` runs the commands of each guide in `src/guides/` as a reader would copy them, once for each combination of answers, and looks for what the guide says the reader should see. It works in temporary homes, with stand-ins for the agents and GitHub, and needs no account. Then it sets traps, listed in `scripts/guide-traps.mjs`: homes in which a command must stop and leave the reader's files alone, such as a folder that holds other work. It needs Git, tmux and bubblewrap, and gets Callboard from GitHub. To use a clone you have, add `--source <path>`.
 
 ```sh
 pnpm check:guides
@@ -77,7 +77,7 @@ pnpm check:guides --callboard main
 
 The first runs at the Callboard commit that each guide names. The second asks if the guides still hold for the newest Callboard. `.github/workflows/guides.yml` runs the first on each pull request that touches the guides, and the second every Monday. GitHub tells the person who last changed the schedule when a run fails, and stops the schedule after 60 days without activity in the repository.
 
-Commands after `<!-- by hand: … -->` need a real agent or account. The check only looks them up in `callboard help`, so run them yourself when you move a guide to a newer Callboard. Then change `callboard` and `checked` in its front matter, and the commit in its text.
+Commands after `<!-- by hand: … -->` need a real agent or account. The check only looks them up in `callboard help`, so run them yourself when you move a guide to a newer Callboard. `pnpm test:guides` tests how the check itself finds a failed command or a missing flag. Then change `callboard` and `checked` in its front matter, and the commit in its text.
 
 ## Cloudflare
 
@@ -138,7 +138,7 @@ If the build reports `HTML layout markup found in Markdown export`, check the bo
 
 ### Write a guide
 
-A guide is one Markdown file in `src/guides/`. It publishes at `/guides/<name>/`, with the reader's choices and names filled in, and the same file without its front matter at `/guides/<name>.md`, for agents. `src/lib/guides.ts` describes the comments that mark its parts, and `src/guides/setup.md` uses all of them. To add an answer, add its rule to `src/styles/guide.css`; the build fails without it.
+A guide is one Markdown file in `src/guides/`. It publishes at `/guides/<name>/`, with the reader's choices and names filled in, and the same file without its front matter at `/guides/<name>.md`, for agents. `src/lib/guides.ts` describes the comments that mark its parts, and `src/guides/setup.md` uses all of them. Join commands that depend on each other with `&&`, so that a failure stops the rest: many readers paste a whole block. To add an answer, add its rule to `src/styles/guide.css`; the build fails without it.
 
 In a paragraph that starts with "You should see", each piece of `code` must appear in the output of the commands above it, with `…` for anything. Put other code in another paragraph.
 

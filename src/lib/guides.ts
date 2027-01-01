@@ -19,6 +19,8 @@ export interface GuideName {
   /** name: a workspace or the like. path: a folder below the reader's home. */
   kind: 'name' | 'path';
   example: string;
+  /** The answers that need it, as in a part's condition. Without it, all do. */
+  if?: string;
 }
 export interface GuideChoice {
   id: string;

@@ -73,7 +73,7 @@ The script would:
 - be one file, `public/guide.js`, loaded only by the guides, with no dependency and no build step;
 - check each field by its kind, and otherwise keep the example and say why, so that nothing typed there can change what a command does:
   - a **name** (workspace, task group, lead) takes lowercase letters, digits and `-`, and starts with a letter. No `~`, `/` or `.`: Callboard accepts them, but the shell turns `~/team` into a path, and the workspace is saved under that;
-  - a **path** starts with `/` or `~/` and takes letters, digits and `. _ / -`. Each command gets `~/` as `"$HOME/…"`, in what is shown and in what is copied, so that it means the same inside quotes and after a flag;
+  - a **path** starts with `~/` and takes letters, digits and `. _ / -`. Each command gets `~/` as `"$HOME/…"`, in what is shown and in what is copied, so that it means the same inside quotes and after a flag;
 - refuse the same name for the old and the new workspace;
 - keep the answers in the browser's local storage, with a button that forgets them. A reader stops for sign-ins and reviews, and would otherwise lose them on a reload.
 
@@ -192,9 +192,12 @@ What was built for guide 1, and where it differs from the plan:
 
 - `src/guides/setup.md` is the one source. `src/lib/guides.ts` reads it for the page and for the command check, so what a reader copies is what ran.
 - `src/pages/guides/[guide].astro`, `src/styles/guide.css` and `public/guide.js` make the page. The content policy is in `src/lib/site.ts`, and `scripts/check-dist.mjs` holds its own copy.
-- `scripts/check-guides.mjs` runs the commands. `.github/workflows/guides.yml` runs it on pull requests that touch the guides, and every Monday against Callboard's `main`.
+- `scripts/check-guides.mjs` runs the commands, and `scripts/guide-run.mjs` decides which of them failed, inside a block or a pipe too. `.github/workflows/guides.yml` runs it on pull requests that touch the guides, and every Monday against Callboard's `main`.
 - **The commit is pinned in the guide**, not in `site.ts`, because the reader's own commands name it. The build fails if the text and the front matter disagree.
 - **A third question**, practice repository or your own. A newcomer should not need to risk a real repository.
+- **Paths below the home folder only.** A path starts with `~/`; the plan also allowed `/`. One form is easier to explain and to check, and a clone elsewhere is rare for a newcomer.
+- **Commands that depend on each other are one chain**, joined with `&&`. In the first version, a practice folder that already held a repository had its README overwritten, its staged work committed and the result published. Review found it by reading. `scripts/guide-traps.mjs` now sets seven such homes, and the check fails if a command goes on in them. Run on the first version's text, it reports the overwrite, work done in the wrong repository, a task added to another workspace, and a sign-in to another account.
+- **A fourth name**, for a pair made of one agent twice. Callboard shares these names between workspaces and replaces one without asking, so the reader looks first and picks their own.
 - **No `npm install`.** Callboard has no dependencies at run time, so the step was not needed.
 - **One new development dependency**, `yaml` 2.9.1, to read a guide's front matter in scripts. It was in the lockfile already.
 - **Astro settings.** Style sheets are never written into the page and code is not colored, because the policy refuses inline styles.
@@ -252,7 +255,7 @@ The new checks fail when they should: nine changes to the site (a script elsewhe
 
 ## Outcome
 
-Guide 1 is built and tried, and waits for review and the merge. Close this entry when it is live. Guide 2 follows as a task of its own, and starts from the plan above.
+Guide 1, with the page, script and checks that both guides share, is on the branch `setup-guides`. Its commands hold at the pinned Callboard commit and at Callboard's `main` of 2026-12-31. Two readers took it to a merged pull request, before review changed several steps; [Results for guide 1](#results-for-guide-1) says which parts no reader has tried since. Guide 2 is a task of its own. It starts from the plan above, and needs one more Markdown file, its links, and its own trials.
 
 ## Appendix: Skills Invoked
 

@@ -11,7 +11,7 @@ on:
       - src/guides/**
       - src/lib/guides.ts
       - scripts/check-guides.mjs
-      - scripts/guide-file.mjs
+      - scripts/guide-*.mjs
       - package.json
       - pnpm-lock.yaml
       - .github/workflows/guides.yml
@@ -46,4 +46,5 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:guides
       - run: pnpm run check:guides ${{ github.event_name == 'pull_request' && ' ' || '--callboard main' }}

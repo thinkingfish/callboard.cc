@@ -1,6 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
-import { guideHtml, type GuideFrontmatter } from '../../lib/guides';
+import { conditionOptions, guideHtml, type GuideFrontmatter } from '../../lib/guides';
 import { site } from '../../lib/site';
 import '../../styles/guide.css';
 
@@ -13,6 +13,7 @@ export function getStaticPaths() {
 const { guide } = Astro.props as { guide: GuideModule };
 const fm = guide.frontmatter;
 const slug = Astro.params.guide!;
+const shownFor = (condition?: string) => condition && conditionOptions(condition, fm.choices).join(' ');
 const [, heading, body] = /^\s*(<h1[\s\S]*?<\/h1>)([\s\S]*)$/.exec(guideHtml(await guide.compiledContent(), fm))!;
 const day = new Date(fm.checked).toISOString().slice(0, 10);
 ---
@@ -33,7 +34,7 @@ const day = new Date(fm.checked).toISOString().slice(0, 10);
         <p>Type your own names, and the commands below use them.</p>
         <div class="guide-names">
           {fm.names.map((n) => (
-            <div>
+            <div data-if={shownFor(n.if)}>
               <label for={`name-${n.id}`}>{n.label}<input type="text" id={`name-${n.id}`} data-name={n.id} data-kind={n.kind} value={n.example} autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby={`name-${n.id}-problem`} /></label>
               <p class="guide-problem" id={`name-${n.id}-problem`} role="status"></p>
             </div>
@@ -43,7 +44,7 @@ const day = new Date(fm.checked).toISOString().slice(0, 10);
       </div>
       <div data-without-script>
         <p>The commands use example names. Replace each with your own wherever it appears:</p>
-        <ul>{fm.names.map((n) => <li>{n.label}: <code>{n.example}</code>{n.kind === 'path' && <> (also written <code>{n.example.replace('~', '$HOME')}</code>)</>}</li>)}</ul>
+        {fm.names.map((n) => <p data-if={shownFor(n.if)}>{n.label}: <code>{n.example}</code>{n.kind === 'path' && <> (also written <code>{n.example.replace('~', '$HOME')}</code>)</>}</p>)}
       </div>
       <p class="sr-only" id="guide-said" role="status"></p>
     </section>

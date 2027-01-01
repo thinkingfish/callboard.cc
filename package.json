@@ -14,7 +14,8 @@
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check && astro build && node scripts/check-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
-    "check:guides": "node scripts/check-guides.mjs"
+    "check:guides": "node scripts/check-guides.mjs",
+    "test:guides": "node --test scripts/guide-run.test.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",

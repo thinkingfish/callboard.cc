@@ -17,6 +17,11 @@ names:
     label: Folder of the repository to work on
     kind: path
     example: ~/code/my-app
+  - id: pair
+    label: Name for your pair of agents
+    kind: name
+    example: same-agent
+    if: agents=claude|codex
 choices:
   - id: agents
     label: Which coding agents do you have a plan for?
@@ -61,6 +66,7 @@ Ask for these names too, and replace the examples with them everywhere, in comma
 - Workspace name: `orchard`
 - Name for your first group of tasks: `harvest`
 - Folder of the repository to work on: `~/code/my-app` (also written `$HOME/code/my-app`)
+- Name for your pair of agents: `same-agent` (only if you use one of the two agents, not both)
 
 A name takes lowercase letters, digits and `-`, and starts with a letter.
 
@@ -81,6 +87,8 @@ It fits if all of these are true:
 If one of these is not true, stop here. Nothing is installed yet.
 
 The rest takes one sitting. You need two terminals. Commands often print more lines than this guide mentions. After "You should see", look only for the part it names.
+
+**If a command fails, or you do not see that part, stop there.** Look at the help below the step before you go on: a later command may count on the one that failed.
 
 ## 2. Check your tools
 
@@ -134,8 +142,8 @@ You should see `bubblewrap`.
 Callboard runs from its source folder. There is nothing to build. These commands get the version that this guide was checked with:
 
 ```sh
-git clone https://github.com/thinkingfish/callboard.git "$HOME/callboard"
-git -C "$HOME/callboard" checkout --quiet 7abde91a8c9bcf18e95edcadc56e17ea3906724c
+git clone https://github.com/thinkingfish/callboard.git "$HOME/callboard" &&
+git -C "$HOME/callboard" checkout --quiet 7abde91a8c9bcf18e95edcadc56e17ea3906724c &&
 export PATH="$HOME/callboard/bin:$PATH"
 ```
 
@@ -144,33 +152,35 @@ The last line lets this terminal find the `callboard` command. **Run it again in
 Check that it works:
 
 ```sh
-callboard help | head -1
+git -C "$HOME/callboard" rev-parse HEAD
+callboard help | sed -n 1p
 ```
 
-You should see `callboard — coordinate local agent sessions`.
+You should see `7abde91a8c9bcf18e95edcadc56e17ea3906724c`, the version, and `callboard — coordinate local agent sessions`.
 
 <!-- fixes -->
 - **`callboard` is not found.** Run the `export PATH` line again in this terminal.
-- **The folder `~/callboard` exists already.** You may have Callboard already. Look at what is in the folder before you change anything.
+- **The folder `~/callboard` exists already.** Nothing was changed. You may have Callboard already: look at what is in the folder before you go on.
 <!-- end -->
 
 Callboard keeps its records in `~/.local/share/callboard`. It makes that folder when you first use it.
 
 ## 4. Sign in to your agents
 
-Callboard uses the sign-in that each agent already has on this machine.
+Callboard uses the sign-in that each agent already has on this machine. This guide uses each agent's **default** account. In the commands below, `env -u` makes sure of that, even if you have set up another account in this terminal.
 
 <!-- if: agents=both|claude -->
-**Claude Code.** Start it in your home folder:
+**Claude Code.** Start it in a new, empty folder:
 
 <!-- by hand: opens a sign-in -->
 ```sh
-cd "$HOME" && claude
+(cd "$(mktemp -d)" && env -u CLAUDE_CONFIG_DIR claude)
 ```
 
-1. The first time, it asks about colors, shows a security note, and asks you to sign in. If it asks whether you trust the folder, choose yes. **The arrow starts on "No, exit"**, so press the down arrow before Enter.
-2. Type `/config` and press Enter. Type `prompt` to find **Prompt suggestions**. Move to it with the down arrow, press Space until it says `off`, and press Escape. **Do not skip this**: Callboard takes a suggestion in the input box for something you typed, and then waits for you.
-3. Type `/exit`.
+1. The first time, it asks about colors, shows a security note, and asks you to sign in. If it asks whether you trust the folder, choose yes: the folder is empty. **The arrow starts on "No, exit"**, so press the down arrow before Enter.
+2. Type `/status` and press Enter. Check that it shows the account you want to use, then press Escape.
+3. Type `/config` and press Enter. Type `prompt` to find **Prompt suggestions**. Move to it with the down arrow, press Space until it says `off`, and press Escape. **Do not skip this**: Callboard takes a suggestion in the input box for something you typed, and then waits for you.
+4. Type `/exit`.
 <!-- end -->
 
 <!-- if: agents=both|codex -->
@@ -178,10 +188,10 @@ cd "$HOME" && claude
 
 <!-- by hand: needs a Codex account -->
 ```sh
-codex login status
+env -u CODEX_HOME codex login status
 ```
 
-You should see `Logged in`. If not, run `codex login` and follow it.
+You should see `Logged in`. If not, run `env -u CODEX_HOME codex login` and follow it. This does not say which account it is. If you have more than one, run `(cd "$(mktemp -d)" && env -u CODEX_HOME codex)`, type `/status`, and then `/quit`.
 <!-- end -->
 
 ## 5. Create your workspace
@@ -200,7 +210,7 @@ Create it, and say where each agent keeps its sign-in:
 If you use both agents:
 
 ```sh
-callboard workspace set orchard --claude "$HOME/.claude" --codex "$HOME/.codex"
+callboard workspace set orchard --claude "$HOME/.claude" --codex "$HOME/.codex" &&
 callboard workspace list
 ```
 
@@ -208,11 +218,17 @@ You should see `orchard: claude=…/.claude codex=…/.codex`.
 <!-- end -->
 
 <!-- if: agents=claude -->
-If you use only Claude Code, it will both write and review, in two separate sessions. The second command saves that arrangement under the name `claude-pair`:
+If you use only Claude Code, it will both write and review, in two separate sessions. You save that arrangement under a name. All your workspaces share these names, so first see which are taken:
 
 ```sh
-callboard workspace set orchard --claude "$HOME/.claude"
-callboard template set claude-pair --author claude --reviewer claude
+callboard template list
+```
+
+If the name `same-agent` is in the list, choose another: the second command below would replace it everywhere, without asking.
+
+```sh
+callboard workspace set orchard --claude "$HOME/.claude" &&
+callboard template set same-agent --author claude --reviewer claude &&
 callboard workspace list
 ```
 
@@ -220,11 +236,17 @@ You should see `orchard: claude=…/.claude codex=-`.
 <!-- end -->
 
 <!-- if: agents=codex -->
-If you use only Codex, it will both write and review, in two separate sessions. The second command saves that arrangement under the name `codex-pair`:
+If you use only Codex, it will both write and review, in two separate sessions. You save that arrangement under a name. All your workspaces share these names, so first see which are taken:
 
 ```sh
-callboard workspace set orchard --codex "$HOME/.codex"
-callboard template set codex-pair --author codex --reviewer codex
+callboard template list
+```
+
+If the name `same-agent` is in the list, choose another: the second command below would replace it everywhere, without asking.
+
+```sh
+callboard workspace set orchard --codex "$HOME/.codex" &&
+callboard template set same-agent --author codex --reviewer codex &&
 callboard workspace list
 ```
 
@@ -246,14 +268,19 @@ You should see `advisor set on workspace orchard: off`.
 <!-- if: lane=on -->
 ### Turn on file isolation
 
-If you want file isolation, turn it on now, before any agent starts. In Callboard it is called a **lane**. An agent in a lane sees this workspace's repositories, its agent sign-ins and the system's programs, and not the rest of your home folder. The network stays open.
+If you want file isolation, turn it on now, before any agent starts. In Callboard it is called a **lane**. This is what it does:
+
+- **Agents can read** this workspace's repositories, the system's programs, your Git settings, and the folders of the programs they use. Some of those are in your home folder. The rest of your home folder is hidden.
+- **Agents can change** the working copies of every task in this workspace, some of Git's own files, and the workspace's sign-in folders.
+- **The network stays open.**
+- **The lane takes the place of the agents' own sandboxes.** Callboard turns off Claude Code's sandbox and gives Codex full access, both only inside the lane. The agents still ask for permission as their own settings say.
 
 ```sh
-callboard pref set --workspace orchard lanes.enabled on
+callboard pref set --workspace orchard lanes.enabled on &&
 callboard lanes show orchard
 ```
 
-You should see `Workspace orchard: lane on.` and a list of every folder that the agents can reach.
+You should see `Workspace orchard: lane on.` and a list of every folder that the agents can reach. Your repository is not in it yet: you look again in step 8, before any agent starts.
 
 If a line says `BLOCKED`, it also says what to fix.
 
@@ -265,40 +292,48 @@ Take one warning seriously: this workspace uses your **main agent sign-in folder
 ## 6. Prepare the repository
 
 <!-- if: repo=practice -->
-If you want a practice repository, make one. This creates a **private** repository on your GitHub account, with the same name as the folder:
+If you want a practice repository, make one. This makes a new folder, and a **private** repository on your GitHub account with the same name:
 
 ```sh
-mkdir -p "$HOME/code/my-app" && cd "$HOME/code/my-app"
-git init --quiet --initial-branch=main
-echo "# Practice" > README.md
-git add README.md && git commit --quiet --message "Start"
+mkdir -p "$(dirname "$HOME/code/my-app")" &&
+mkdir "$HOME/code/my-app" &&
+cd "$HOME/code/my-app" &&
+git init --quiet --initial-branch=main &&
+echo "# Practice" > README.md &&
+git add README.md &&
+git commit --quiet --message "Start" &&
 gh repo create --private --source . --push
 ```
+
+If it says `File exists`, it stopped and changed nothing. Choose another folder name above, and run it again.
 <!-- end -->
 
 <!-- if: repo=own -->
 If you use your own repository, go to its folder. Its main branch must be called `main`, and you must be allowed to push to it:
 
 ```sh
-cd "$HOME/code/my-app"
+cd "$HOME/code/my-app" &&
+git rev-parse --show-toplevel &&
+git remote get-url origin &&
 git push --dry-run origin main
 ```
 
-You should see `Everything up-to-date`.
+You should see `Everything up-to-date`. Above it are the folder and its GitHub address. Check that both are the repository you meant.
 <!-- end -->
 
 Install the **review bridge** in the repository. The two agents use it to pass review notes to each other. It adds files inside the `.git` folder only, so nothing shows up in your commits.
 
 ```sh
-bash "$HOME/callboard/bridge/install.sh"
+cd "$HOME/code/my-app" &&
+bash "$HOME/callboard/bridge/install.sh" &&
 cat "$(git rev-parse --git-common-dir)/review-feedback/VERSION"
 ```
 
 You should see `review bridge installed at …` and then `4`.
 
 <!-- fixes -->
-- **Git asks who you are.** Run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`, then run the commands of this step again from the one that failed.
-- **GitHub says the name exists already.** You have a repository with the folder's name. If you are making a practice repository, choose another folder name above, and start this step again.
+- **Git asks who you are.** Run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`, then run `git commit --quiet --message "Start" && gh repo create --private --source . --push` in the new folder.
+- **GitHub says the name exists already.** You have a repository with the folder's name. If you are making a practice repository, choose another folder name above, and start this step again. The folder you just made stays, and you can delete it.
 - **The push asks for a password or is refused.** Run `gh auth setup-git` and try again. In your own repository, check with `git remote -v` that `origin` is a repository you may push to.
 <!-- end -->
 
@@ -322,17 +357,12 @@ It prints a line that starts with `watching`. Leave it open, and go back to the 
 
 An **initiative** is a group of tasks with one purpose, in one or more repositories. Make one for this repository, and add a task to it. The **brief** is what the agent is asked to do. The **template** says which agent writes and which one reviews.
 
-```sh
-cd "$HOME/code/my-app"
-callboard initiative add harvest --workspace orchard --name harvest --repo .
-```
-
-You should see `initiative harvest added`.
-
 <!-- if: agents=both -->
 If you use both agents:
 
 ```sh
+cd "$HOME/code/my-app" &&
+callboard initiative add harvest --workspace orchard --name harvest --repo . &&
 callboard task add harvest --template pair --title "Say how work is reviewed" --brief "Add one sentence to README.md that says changes here are written by one agent and reviewed by another. Change nothing else. Commit it and submit it for review."
 ```
 <!-- end -->
@@ -340,18 +370,22 @@ callboard task add harvest --template pair --title "Say how work is reviewed" --
 If you use only Claude Code:
 
 ```sh
-callboard task add harvest --template claude-pair --title "Say how work is reviewed" --brief "Add one sentence to README.md that says changes here are written by one agent and reviewed by another. Change nothing else. Commit it and submit it for review."
+cd "$HOME/code/my-app" &&
+callboard initiative add harvest --workspace orchard --name harvest --repo . &&
+callboard task add harvest --template same-agent --title "Say how work is reviewed" --brief "Add one sentence to README.md that says changes here are written by one agent and reviewed by another. Change nothing else. Commit it and submit it for review."
 ```
 <!-- end -->
 <!-- if: agents=codex -->
 If you use only Codex:
 
 ```sh
-callboard task add harvest --template codex-pair --title "Say how work is reviewed" --brief "Add one sentence to README.md that says changes here are written by one agent and reviewed by another. Change nothing else. Commit it and submit it for review."
+cd "$HOME/code/my-app" &&
+callboard initiative add harvest --workspace orchard --name harvest --repo . &&
+callboard task add harvest --template same-agent --title "Say how work is reviewed" --brief "Add one sentence to README.md that says changes here are written by one agent and reviewed by another. Change nothing else. Commit it and submit it for review."
 ```
 <!-- end -->
 
-You should see `task harvest.1 added`. The task's ID is `harvest.1`.
+You should see `initiative harvest added` and `task harvest.1 added`. The task's ID is `harvest.1`.
 
 Look at the plan. This starts nothing:
 
@@ -359,21 +393,29 @@ Look at the plan. This starts nothing:
 callboard plan harvest.1
 ```
 
-You should see `Launch plan for harvest.1`, with an `AUTHOR` and a `REVIEWER`, and the agent that each will use.
+You should see `Launch plan for harvest.1`, with an `AUTHOR` and a `REVIEWER`, and the agent that each will use. The lines `workspace profile` name the sign-in folders that you gave in step 5.
 
 <!-- if: lane=on -->
 With file isolation, the plan has two very long lines that push the rest off the screen. This shows the parts that matter:
 
 ```sh
-callboard plan harvest.1 | grep -E 'Launch plan|AUTHOR|REVIEWER|harness  |BLOCKED'
+callboard plan harvest.1 | grep -E 'Launch plan|AUTHOR|REVIEWER|harness  |workspace profile|BLOCKED'
 ```
+
+Now look at the lane again, **before you start any agent**. It has your repository in it:
+
+```sh
+callboard lanes show orchard
+```
+
+You should see `repository` and `worktree` at the end of some lines. Read the folders on the left, above all those marked `rw`, which agents can change, and each `Warning`. If a folder is there that agents must not see, do not start: see [Inspect a workspace filesystem lane](https://github.com/thinkingfish/callboard/blob/7abde91a8c9bcf18e95edcadc56e17ea3906724c/docs/guide/lanes.md).
 <!-- end -->
 
 <!-- fixes -->
 - **A line says `BLOCKED`.** It says why. If a sign-in folder is missing, correct it with `callboard workspace set`, then run `callboard plan harvest.1` again.
 - **It warns that there is no review bridge.** Do the last part of step 6 in this repository.
-- **`initiative harvest exists already`.** You ran the command before. Go on with the next one.
-- **The task has another number.** You added it more than once. Use the number you see in place of `1`, or remove the extra one with `callboard task discard`, followed by its ID.
+- **`initiative harvest exists already`.** It stopped, and added no task. All your workspaces share these names, so that group may belong to another workspace, with other accounts and repositories. Choose another name for the group above, and run the command again.
+- **The task has another number.** Use the number you see in place of `1`, here and in every step below.
 <!-- end -->
 
 ## 9. Start it, and let the agents in
@@ -390,7 +432,7 @@ It prints one line for the author and one for the reviewer, each with the word `
 callboard probe harvest.1.author
 ```
 
-Copy the command after `open it:` and run it. If the agent asks whether you trust the repository, choose yes. **In Claude Code the arrow starts on "No, exit"**, so press the down arrow before Enter. To leave the window and keep the agent running, press Ctrl+B and then D.
+Copy the command after `open it:` and run it. Claude Code asks whether you trust the folder. Check that it is the repository of this task. A repository can carry settings and commands that the agent then runs, so choose yes only if you know what is in it. **The arrow starts on "No, exit"**, so press the down arrow before Enter. Codex may not ask: Callboard tells it to trust the repository of a task that you start. To leave the window and keep the agent running, press Ctrl+B and then D.
 
 While an agent waits for your answer, the watcher may say that its launch is `unconfirmed`. That clears once you answer.
 
