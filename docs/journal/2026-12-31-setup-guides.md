@@ -1,7 +1,8 @@
 ---
-status: open
+status: shipped
 opened: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
+prs: [11]
 ---
 
 # Interactive setup guides
