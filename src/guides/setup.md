@@ -156,7 +156,7 @@ git -C "$HOME/callboard" rev-parse HEAD
 callboard help | sed -n 1p
 ```
 
-You should see `7abde91a8c9bcf18e95edcadc56e17ea3906724c`, the version, and `callboard — coordinate local agent sessions`.
+You should see `7abde91a8c9bcf18e95edcadc56e17ea3906724c`, which is the version, and then `callboard — coordinate local agent sessions`.
 
 <!-- fixes -->
 - **`callboard` is not found.** Run the `export PATH` line again in this terminal.
@@ -224,7 +224,7 @@ If you use only Claude Code, it will both write and review, in two separate sess
 callboard template list
 ```
 
-If the name `same-agent` is in the list, choose another: the second command below would replace it everywhere, without asking.
+The ones marked `(built in)` come with Callboard. If the name `same-agent` is in the list, choose another: the second command below would replace it everywhere, without asking.
 
 ```sh
 callboard workspace set orchard --claude "$HOME/.claude" &&
@@ -242,7 +242,7 @@ If you use only Codex, it will both write and review, in two separate sessions. 
 callboard template list
 ```
 
-If the name `same-agent` is in the list, choose another: the second command below would replace it everywhere, without asking.
+The ones marked `(built in)` come with Callboard. If the name `same-agent` is in the list, choose another: the second command below would replace it everywhere, without asking.
 
 ```sh
 callboard workspace set orchard --codex "$HOME/.codex" &&
@@ -432,7 +432,7 @@ It prints one line for the author and one for the reviewer, each with the word `
 callboard probe harvest.1.author
 ```
 
-Copy the command after `open it:` and run it. Claude Code asks whether you trust the folder. Check that it is the repository of this task. A repository can carry settings and commands that the agent then runs, so choose yes only if you know what is in it. **The arrow starts on "No, exit"**, so press the down arrow before Enter. Codex may not ask: Callboard tells it to trust the repository of a task that you start. To leave the window and keep the agent running, press Ctrl+B and then D.
+Copy the command after `open it:` and run it. Claude Code asks whether you trust the folder. Check that it is the repository of this task. A repository can carry settings and commands that the agent then runs, so choose yes only if you know what is in it. **The arrow starts on "No, exit"**, so press the down arrow before Enter. Codex may not ask this: Callboard tells it to trust the repository of a task that you start. Either agent may already be asking to run a command: step 10 says how to answer. To leave the window and keep the agent running, press Ctrl+B and then D.
 
 While an agent waits for your answer, the watcher may say that its launch is `unconfirmed`. That clears once you answer.
 
@@ -461,7 +461,13 @@ callboard attention --workspace orchard
 
 In `callboard status`, the line **Next** says which agent's turn it is. An agent whose turn it is may still be waiting for you, so look at `callboard attention` too: it lists what needs you. For this small change, expect a few minutes, and one or more of these:
 
-- **[permission]**: an agent wants to run a command. Open its window with the command shown, read the command, and answer. Codex may ask several times in one review. `git checkout` and `git review-note` are part of the review, and it may ask to run them outside its sandbox. It may also want to search your folders for a file. If you are not sure about a command, say no: the agent then looks for another way, or asks.
+- **[permission]**: an agent wants to run a command. Open its window with the command shown, read the command, and answer. Codex may ask about most of its commands, in both windows. Some agents run commands in a **sandbox**, which limits what a command can touch, and ask you before they run one outside it. For this task, these are normal:
+  - reading the repository: `git status`, `git diff`, `git log`;
+  - the author changing `README.md`, and running `git add`, `git commit` and `callboard submit`;
+  - the reviewer running `git checkout` and `git review-note`;
+  - looking for a file called `SKILL.md`. These hold instructions that Callboard mentions and that you may not have. The agent goes on without them.
+
+  Answer with a plain **Yes**, not with the choice that stops it from asking again, so that you see each command. One question can hold several commands: say yes only if all of them are fine. If you are not sure, say no, and the agent looks for another way or asks.
 - **[decision]**: an agent has a question. Answer with its number, such as `callboard answer Q1 "Yes, use the short form."`
 
 **Do not run a command listed under Housekeeping** unless you know the folder it names. Those lines are about old temporary folders on your machine, of other programs too, and `callboard cleanup temp` deletes the folder.
@@ -484,7 +490,7 @@ git diff origin/main...BRANCH
 callboard ack harvest.1
 ```
 
-`ack` tells Callboard that you have read it. Meanwhile, the author writes the text of the pull request, and asks you to approve it. Wait for it:
+`ack` tells Callboard that you have read it. Meanwhile, the author writes the text of the pull request, and asks you to approve it. Run this until the question is there. If it shows **[permission]** first, the author is waiting for you: answer it as in step 10.
 
 <!-- by hand: needs a finished review -->
 ```sh
