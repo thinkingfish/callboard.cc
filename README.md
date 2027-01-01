@@ -66,6 +66,19 @@ pnpm check
 
 GitHub Actions (`.github/workflows/check.yml`) runs `pnpm run check` on each pull request and each push to `main`. It uses the Node version in `.node-version` and the pnpm version in `package.json`, installs from the lockfile with `--frozen-lockfile`, and caches the pnpm store. A pull request run checks GitHub's merge of the PR into its base. Before the check, the job prints a notice naming the commits it checked (`.github/name-checked.sh`, copied from Callboard). The notice uses the same format as Callboard's own CI. A pull request run prints `head <sha> merged with base <sha>` and a push prints `commit <sha>`.
 
+### The guides' commands
+
+`pnpm check:guides` runs the commands of each guide in `src/guides/` as a reader would copy them, once for each combination of answers, and looks for what the guide says the reader should see. It works in temporary homes, with stand-ins for the agents and GitHub, and needs no account. Then it sets traps, listed in `scripts/guide-traps.mjs`: homes in which a command must stop and leave the reader's files alone, such as a folder that holds other work. It needs Git, tmux and bubblewrap, and gets Callboard from GitHub. To use a clone you have, add `--source <path>`.
+
+```sh
+pnpm check:guides
+pnpm check:guides --callboard main
+```
+
+The first runs at the Callboard commit that each guide names. The second asks if the guides still hold for the newest Callboard. `.github/workflows/guides.yml` runs the first on each pull request that touches the guides, and the second every Monday. GitHub tells the person who last changed the schedule when a run fails, and stops the schedule after 60 days without activity in the repository.
+
+Commands after `<!-- by hand: … -->` need a real agent or account. The check only looks them up in `callboard help`, so run them yourself when you move a guide to a newer Callboard. `pnpm test:guides` tests how the check itself finds a failed command or a missing flag. Then change `callboard` and `checked` in its front matter, and the commit in its text.
+
 ## Cloudflare
 
 This follows MapSF's **Workers static assets** setup: `wrangler.jsonc` serves `./dist` and sets `not_found_handling: "404-page"`, so a missing route gets the generated `404.html`. No server runtime or adapter is needed.
@@ -121,12 +134,18 @@ If the front matter lacks `layout`, add `layout: ../layouts/Page.astro` for arti
 
 If the build reports `Could not resolve` followed by the layout path and the article's source path, correct the layout path relative to the article and rerun `pnpm build`.
 
-If the build reports `HTML layout markup found in Markdown export`, check the body for opening `<div>`, `<section>`, `<article>`, or `<span>` tags, including inside code blocks. The build also rejects script tags and broken internal links in the rendered HTML. For a link ending in a fragment such as `#reading-guide`, check that the target page has an element with that ID.
+If the build reports `HTML layout markup found in Markdown export`, check the body for opening `<div>`, `<section>`, `<article>`, or `<span>` tags, including inside code blocks. Outside the guides, the build also rejects script tags. It rejects broken internal links in the rendered HTML. For a link ending in a fragment such as `#reading-guide`, check that the target page has an element with that ID.
+
+### Write a guide
+
+A guide is one Markdown file in `src/guides/`. It publishes at `/guides/<name>/`, with the reader's choices and names filled in, and the same file without its front matter at `/guides/<name>.md`, for agents. `src/lib/guides.ts` describes the comments that mark its parts, and `src/guides/setup.md` uses all of them. Join commands that depend on each other with `&&`, so that a failure stops the rest: many readers paste a whole block. To add an answer, add its rule to `src/styles/guide.css`; the build fails without it.
+
+In a paragraph that starts with "You should see", each piece of `code` must appear in the output of the commands above it, with `…` for anything. Put other code in another paragraph.
 
 ### How the pages fit together
 
 - `src/pages/index.astro` imports the shared layout to render the homepage. Update its Markdown companion, `src/markdown/index.md`, by hand when the homepage text changes. Its body supplies `/index.md`, and its front matter supplies the homepage's footer entry, reading order, and RSS entry. For a Markdown article, the article itself supplies both versions.
-- Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-workspace.svg`), with no external fonts, trackers, embeds, or client-side JavaScript.
+- Shared components live in `src/components/`; styles are plain CSS in `src/styles/global.css`. System light/dark mode is supported (including in `managed-workspace.svg`), with no external fonts, trackers, or embeds. Only the guides have client-side JavaScript: `public/guide.js`, which fills in names, copies commands, and keeps the answers in the reader's browser. Each guide's content policy (`guidePolicy` in `src/lib/site.ts`) blocks connections and other sites, and `scripts/check-dist.mjs` checks the policy and the script. The guides work without it.
 - `/index.md` (and `/<page>.md` for additional pages) serves clean Markdown without front matter or layout HTML. Every content page links its Markdown and declares a `text/markdown` alternate. Cloudflare response types are configured in `public/_headers`.
 - `/llms.txt` lists the pages in reading order; `/llms-full.txt` opens with the license notice, then concatenates those clean Markdown exports. RSS and the sitemap are generated at build time.
 - The SVG diagram is served from `public/managed-workspace.svg`; its generator and evidence record are in `illustrations/`. It describes Callboard at `7844e89`, using illustrative tasks and built-in default harness assignments.
@@ -138,7 +157,7 @@ The error page uses the same layout but has no Markdown alternate or feed entry.
 
 Copyright (c) 2026 Yao Yue. The code is under the [MIT License](LICENSE-MIT); the writing and illustrations are under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0) (CC BY 4.0).
 
-- **Writing and illustrations (CC BY 4.0):** `src/markdown/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); `illustrations/managed-workspace.svg`; and the SVGs in `public/`, including `favicon.svg`.
+- **Writing and illustrations (CC BY 4.0):** `src/markdown/`, `src/guides/`, Markdown pages under `src/pages/`, and the homepage text in `src/pages/index.astro`; everything in `drafts/` (essays, SVG figures, and their Graphviz `.dot` sources); the engineering journal in `docs/journal/`, with its pictures; `illustrations/managed-workspace.svg`; and the SVGs in `public/`, including `favicon.svg`.
 - **Code (MIT):** everything else — the Astro components, layouts, and page templates and generators (`src/components/`, `src/layouts/`, `src/pages/*.astro`, `src/pages/*.ts`), `src/lib/`, `src/styles/`, `scripts/`, `illustrations/managed-workspace.py` and its `managed-workspace.checks.json`, the CI workflow and notice script in `.github/`, the configuration files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `.node-version`, `.gitignore`, `public/_headers`, `public/robots.txt`), and this README.
 
 Where a file holds both, as `src/pages/index.astro` does, its prose is CC BY 4.0 and its markup and logic are MIT. The two license files are not covered by either license. Dependencies installed by pnpm keep their own licenses.

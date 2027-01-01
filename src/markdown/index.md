@@ -11,6 +11,7 @@ Callboard is a local CLI and web console that coordinates interactive Claude Cod
 
 Runs locally with SQLite and Git review notes · Milestone 1.
 
+- [Set up your own](https://callboard.cc/guides/setup/)
 - [Explore the repository](https://github.com/thinkingfish/callboard)
 - [Try the M1 demo](https://github.com/thinkingfish/callboard/blob/main/docs/demo-m1.md)
 - [Read the design](https://github.com/thinkingfish/callboard/blob/main/docs/design-m1.md)
@@ -113,6 +114,7 @@ The implementation, design decisions, and engineering journal live together in t
 
 Requires Node.js, `git`, `tmux`, Claude Code and/or Codex, `gh` for PR watching, and the `git review-note` bridge (`bridge/install.sh`).
 
+- [Set it up, step by step](https://callboard.cc/guides/setup/)
 - [Reproduce the M1 demo](https://github.com/thinkingfish/callboard/blob/main/docs/demo-m1.md)
 - [Repository & quickstart](https://github.com/thinkingfish/callboard)
 - [Issues](https://github.com/thinkingfish/callboard/issues)
